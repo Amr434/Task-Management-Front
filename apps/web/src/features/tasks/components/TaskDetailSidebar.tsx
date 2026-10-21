@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { useSpaceStore } from '@task/core/store/useSpaceStore';
-import { X, Calendar, Flag, Tag as TagIcon, Users, FileText, CheckCircle, ChevronRight, Play, Paperclip, LayoutGrid, Check } from 'lucide-react';
+import { X, Calendar, Flag, Tag as TagIcon, Users, FileText, CheckCircle, ChevronRight, Play, Paperclip, Check } from 'lucide-react';
 import { StatusMenu, PriorityMenu, DateMenu, TagMenu, AssigneeMenu, Avatar } from './TaskFieldMenus';
 import { PRIORITY_META, Priority, TaskItem, TaskStatus, User, userDisplayName } from '@task/core/features/tasks/types';
 import { patchTask, addTagToTask, removeTagFromTask, assignUserToTask, removeUserFromTask } from '@task/core/features/tasks/api';
@@ -23,15 +23,12 @@ export const TaskDetailSidebar: React.FC = () => {
   
   // Find the task
   let task: TaskItem | null = null;
-  let projectName = '';
-  
+
   for (const projectId in tasksByProjectId) {
     const tasks = tasksByProjectId[projectId];
     const found = tasks.find(t => t.id === detailTaskId);
     if (found) {
       task = found;
-      const proj = projects.find(p => p.id === Number(projectId));
-      projectName = proj?.name || found.projectName || 'Project';
       break;
     }
   }
@@ -40,10 +37,7 @@ export const TaskDetailSidebar: React.FC = () => {
   // (whose projects may not be loaded into tasksByProjectId) still resolve.
   if (!task) {
     const found = assignedTasks.find(t => t.id === detailTaskId);
-    if (found) {
-      task = found;
-      projectName = found.projectName || 'Project';
-    }
+    if (found) task = found;
   }
 
   // Ref to handle clicking outside popup menus to close them,
@@ -147,9 +141,6 @@ export const TaskDetailSidebar: React.FC = () => {
       <div className="task-detail-sidebar">
         
         <div className="tds-header">
-          <div className="tds-breadcrumb">
-            <LayoutGrid size={14} /> {projectName} <ChevronRight size={14} /> {t.taskWord} {task.id}
-          </div>
           <button className="tds-close-btn" onClick={() => setDetailTaskId(null)}>
             <X size={20} />
           </button>

@@ -4,6 +4,7 @@ import React, { useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { TaskItem, priorityMeta } from '@task/core/features/tasks/types';
 import { useFilteredTasks } from '@task/core/features/tasks/hooks/useFilteredTasks';
+import { useSpaceStore } from '@task/core/store/useSpaceStore';
 
 interface CalendarViewProps {
   tasks: TaskItem[];
@@ -16,6 +17,7 @@ const dayKey = (d: Date) => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
 
 export const CalendarView: React.FC<CalendarViewProps> = ({ tasks }) => {
   const filteredTasks = useFilteredTasks(tasks);
+  const setDetailTaskId = useSpaceStore((s) => s.setDetailTaskId);
   const [viewDate, setViewDate] = useState(() => {
     const now = new Date();
     return new Date(now.getFullYear(), now.getMonth(), 1);
@@ -85,6 +87,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({ tasks }) => {
                     className="calendar-task-chip"
                     style={{ borderLeftColor: priorityMeta(t.priority).color }}
                     title={t.title}
+                    onClick={() => setDetailTaskId(t.id)}
                   >
                     {t.title}
                   </div>
@@ -100,7 +103,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({ tasks }) => {
           <span className="calendar-unscheduled-label">Unscheduled ({unscheduled.length})</span>
           <div className="calendar-unscheduled-list">
             {unscheduled.map((t) => (
-              <span key={t.id} className="calendar-task-chip" title={t.title}>{t.title}</span>
+              <span key={t.id} className="calendar-task-chip" title={t.title} onClick={() => setDetailTaskId(t.id)}>{t.title}</span>
             ))}
           </div>
         </div>

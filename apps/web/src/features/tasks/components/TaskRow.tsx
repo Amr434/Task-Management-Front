@@ -3,7 +3,8 @@ import {
   Calendar, Flag, Pencil, Plus, Tag as TagIcon, MoreHorizontal, Trash2,
   ChevronRight, ChevronDown, GitBranch, CornerDownLeft, Check
 } from 'lucide-react';
-import { TaskItem, toPriority, Priority, Tag, User } from '@task/core/features/tasks/types';
+import { TaskItem, toPriority, Priority, Tag, User, canDeleteTask } from '@task/core/features/tasks/types';
+import { useAuthStore } from '@task/core/features/auth/store/useAuthStore';
 import { useTaskSelection } from '@/contexts/TaskSelectionContext';
 import { patchTask, createTask, deleteTask, addTagToTask, removeTagFromTask, assignUserToTask, removeUserFromTask } from '@task/core/features/tasks/api';
 import { DateMenu, PriorityMenu, TagMenu, TagPills, AssigneeMenu, AvatarStack } from './TaskFieldMenus';
@@ -35,6 +36,7 @@ export const TaskRow: React.FC<TaskRowProps> = ({ task, childrenByParent, depth 
   const { selectedTaskIds, toggleTaskSelection } = useTaskSelection();
   const { t } = useI18n();
   const isSelected = selectedTaskIds.includes(task.id);
+  const canDelete = useAuthStore((s) => canDeleteTask(task, s.user?.id));
 
   const [openField, setOpenField] = useState<RowField>(null);
   const [renaming, setRenaming] = useState(false);
@@ -145,18 +147,8 @@ export const TaskRow: React.FC<TaskRowProps> = ({ task, childrenByParent, depth 
         }
       }
 
-      let remaining = Array.from(allToDelete.values());
-      while (remaining.length > 0) {
-        const leaves = remaining.filter(t => {
-          const children = childrenByParent[t.id] || [];
-          return !children.some(child => remaining.some(r => r.id === child.id));
-        });
-
-        await Promise.all(leaves.map(t => deleteTask(t.id)));
-
-        const leafIds = new Set(leaves.map(l => l.id));
-        remaining = remaining.filter(t => !leafIds.has(t.id));
-      }
+      // The API deletes the subtasks along with it.
+      await deleteTask(task.id);
 
       Array.from(allToDelete.values()).forEach(t => deleteTaskLocally(t.id));
     } catch (e) {
@@ -337,10 +329,14 @@ export const TaskRow: React.FC<TaskRowProps> = ({ task, childrenByParent, depth 
               <button className="dd-row" onClick={startAddSubtask}>
                 <Plus size={15} /> <span>{t.addSubtask}</span>
               </button>
-              <div className="dd-divider" />
-              <button className="dd-row danger" onClick={handleDelete}>
-                <Trash2 size={15} /> <span>{t.deleteLabel}</span>
-              </button>
+              {canDelete && (
+                <>
+                  <div className="dd-divider" />
+                  <button className="dd-row danger" onClick={handleDelete}>
+                    <Trash2 size={15} /> <span>{t.deleteLabel}</span>
+                  </button>
+                </>
+              )}
             </div>
           )}
         </div>

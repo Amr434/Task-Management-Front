@@ -120,9 +120,15 @@ export interface TaskItem {
   order: number;
   projectId: number;
   parentTaskId?: number;
+  // Only the creator may delete the task (the API enforces it).
+  createdById?: number | null;
   status: TaskStatus;
   tags?: Tag[];
   assignees?: User[];
   projectName?: string;
   spaceName?: string;
 }
+
+// Only the task's creator may delete it; the API rejects anyone else.
+export const canDeleteTask = (task: Pick<TaskItem, 'createdById'>, userId: number | undefined): boolean =>
+  userId != null && task.createdById === userId;

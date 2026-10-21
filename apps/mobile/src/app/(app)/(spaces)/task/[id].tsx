@@ -28,12 +28,14 @@ import {
   Priority,
   TaskStatus,
   avatarColor,
+  canDeleteTask,
   priorityMeta,
   userDisplayName,
   type Tag,
   type TaskItem,
   type User,
 } from '@task/core/features/tasks/types';
+import { useAuthStore } from '@task/core/features/auth/store/useAuthStore';
 
 import { DatePickerSheet } from '@/components/date-picker-sheet';
 import { DescriptionField } from '@/components/description-field';
@@ -52,6 +54,7 @@ export default function TaskScreen() {
   const navigation = useNavigation();
   const { id, projectId } = useLocalSearchParams<{ id: string; projectId?: string }>();
   const taskId = Number(id);
+  const currentUserId = useAuthStore((s) => s.user?.id);
 
   const [task, setTask] = useState<TaskItem | null>(null);
   const [subtasks, setSubtasks] = useState<TaskItem[]>([]);
@@ -381,9 +384,11 @@ export default function TaskScreen() {
                   {sub.title}
                 </Text>
               </Pressable>
-              <Pressable hitSlop={10} onPress={() => removeSubtask(sub)} accessibilityLabel="Delete subtask">
-                <Icon name="trash" size={17} color={theme.textFaint} />
-              </Pressable>
+              {canDeleteTask(sub, currentUserId) && (
+                <Pressable hitSlop={10} onPress={() => removeSubtask(sub)} accessibilityLabel="Delete subtask">
+                  <Icon name="trash" size={17} color={theme.textFaint} />
+                </Pressable>
+              )}
             </View>
           );
         })}
@@ -407,9 +412,11 @@ export default function TaskScreen() {
       <TaskComments taskId={taskId} projectId={task.projectId} onChange={bumpHistory} />
       <TaskHistory taskId={task.id} version={historyVersion} />
 
-      <Pressable onPress={confirmDelete} style={({ pressed }) => [styles.delete, { opacity: pressed ? 0.6 : 1 }]}>
-        <Text style={{ color: theme.danger, fontWeight: '600' }}>Delete task</Text>
-      </Pressable>
+      {canDeleteTask(task, currentUserId) && (
+        <Pressable onPress={confirmDelete} style={({ pressed }) => [styles.delete, { opacity: pressed ? 0.6 : 1 }]}>
+          <Text style={{ color: theme.danger, fontWeight: '600' }}>Delete task</Text>
+        </Pressable>
+      )}
 
       <Sheet visible={sheet === 'status'} title="Status" onClose={() => setSheet(null)}>
         {STATUS_ORDER.map((sv) => (

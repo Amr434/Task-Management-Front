@@ -2753,6 +2753,12 @@ body {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  cursor: pointer;
+  transition: filter 0.15s;
+}
+
+.calendar-task-chip:hover {
+  filter: brightness(1.25);
 }
 
 .calendar-unscheduled {
@@ -3182,7 +3188,7 @@ body {
   padding: 16px 24px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   border-bottom: 1px solid var(--border-color);
 }
 
@@ -3424,7 +3430,7 @@ body {
   padding: 16px 24px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   border-bottom: 1px solid var(--border-color);
 }
 

@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useTaskSelection } from '@/contexts/TaskSelectionContext';
 import { X, CheckCircle2, Users, Calendar, Settings2, Tag, Copy, Trash2, MoreHorizontal, ArrowRightCircle } from 'lucide-react';
-import { TaskItem, TaskStatus, Tag as TagType, User } from '@task/core/features/tasks/types';
+import { TaskItem, TaskStatus, Tag as TagType, User, canDeleteTask } from '@task/core/features/tasks/types';
+import { useAuthStore } from '@task/core/features/auth/store/useAuthStore';
 import { patchTask, deleteTask, addTagToTask, assignUserToTask, removeUserFromTask } from '@task/core/features/tasks/api';
 import { StatusMenu, AssigneeMenu, DateMenu, TagMenu } from './TaskFieldMenus';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
@@ -20,6 +21,7 @@ export const SelectionBar: React.FC<SelectionBarProps> = ({ allTasks = [] }) => 
   const { selectedTaskIds, clearSelection } = useTaskSelection();
   const [openMenu, setOpenMenu] = useState<MenuType>(null);
   const [loading, setLoading] = useState(false);
+  const currentUserId = useAuthStore((s) => s.user?.id);
   const barRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -37,7 +39,8 @@ export const SelectionBar: React.FC<SelectionBarProps> = ({ allTasks = [] }) => 
   if (selectedTaskIds.length === 0) return null;
 
   const selectedTasks = allTasks.filter(t => selectedTaskIds.includes(t.id));
-  const commonStatus = selectedTasks.length > 0 && selectedTasks.every(t => t.status === selectedTasks[0].status) ? selectedTasks[0].status : null;
+  const canDeleteAll = selectedTasks.length > 0 && selectedTasks.every(t => canDeleteTask(t, currentUserId));
+  const commonStatus =selectedTasks.length > 0 && selectedTasks.every(t => t.status === selectedTasks[0].status) ? selectedTasks[0].status : null;
 
   const handleBulkUpdate = async (patch: Partial<TaskItem>) => {
     setLoading(true);
@@ -78,22 +81,10 @@ export const SelectionBar: React.FC<SelectionBarProps> = ({ allTasks = [] }) => 
         }
       }
 
-      // Delete bottom-up: repeatedly find nodes that have no children currently in allToDelete
-      let remaining = Array.from(allToDelete.values());
-      while (remaining.length > 0) {
-        const leaves = remaining.filter(t => {
-          const children = childrenByParent[t.id] || [];
-          // It is a leaf if none of its children are in the remaining list
-          return !children.some(child => remaining.some(r => r.id === child.id));
-        });
-
-        // Delete all leaves in parallel
-        await Promise.all(leaves.map(t => deleteTask(t.id)));
-
-        // Remove leaves from remaining
-        const leafIds = new Set(leaves.map(l => l.id));
-        remaining = remaining.filter(t => !leafIds.has(t.id));
-      }
+      // The API deletes a task's subtasks along with it, so only delete the
+      // selected tasks whose parent isn't being deleted too.
+      const roots = selectedTasks.filter(t => t.parentTaskId == null || !allToDelete.has(t.parentTaskId));
+      await Promise.all(roots.map(t => deleteTask(t.id)));
 
       Array.from(allToDelete.values()).forEach(t => deleteTaskLocally(t.id));
       clearSelection();
@@ -205,9 +196,12 @@ export const SelectionBar: React.FC<SelectionBarProps> = ({ allTasks = [] }) => 
               )}
             </div>
 
-            <div className="selection-divider" />
-            
-            <button className="selection-action-btn delete-btn" onClick={() => setOpenMenu('delete')}><Trash2 size={14} /></button>
+            {canDeleteAll && (
+              <>
+                <div className="selection-divider" />
+                <button className="selection-action-btn delete-btn" onClick={() => setOpenMenu('delete')}><Trash2 size={14} /></button>
+              </>
+            )}
           </div>
         </div>
       </div>
