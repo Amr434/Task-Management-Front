@@ -40,7 +40,7 @@ const NAMES = {
   check: 'checkmark',
   checkbox: 'checkbox',
   checkboxEmpty: 'square-outline',
-  checklist: 'list-outline',
+  attach: 'attach-outline',
   statusOpen: 'ellipse-outline',
   statusProgress: 'radio-button-on',
   statusDone: 'checkmark-circle',

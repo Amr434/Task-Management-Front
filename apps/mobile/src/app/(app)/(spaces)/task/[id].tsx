@@ -44,6 +44,7 @@ import { TaskComments } from '@/components/task-comments';
 import { TagPill, TagSheet } from '@/components/tag-sheet';
 import { TaskHistory } from '@/components/task-history';
 import { TaskChecklist } from '@/components/task-checklist';
+import { TaskAttachments } from '@/components/task-attachments';
 import { Avatar, Chip, ErrorState, Field, Loading, PrimaryButton, Sheet, SheetOption, StatusGlyph } from '@/components/ui';
 import { STATUS_META, STATUS_ORDER, formatDueDate, nextStatus } from '@/features/tasks/display';
 import { useTheme } from '@/theme';
@@ -411,6 +412,8 @@ export default function TaskScreen() {
       </View>
 
       <TaskChecklist key={task.id} taskId={task.id} onChange={bumpHistory} />
+
+      <TaskAttachments key={`files-${task.id}`} taskId={task.id} onChange={bumpHistory} />
 
       <TaskComments taskId={taskId} projectId={task.projectId} onChange={bumpHistory} />
       <TaskHistory taskId={task.id} version={historyVersion} />

@@ -62,6 +62,8 @@ export default function RootLayout() {
           {/* The notification list (the bell on Home) and the email settings. */}
           <Stack.Screen name="notifications" options={{ headerShown: false }} />
           <Stack.Screen name="notification-settings" options={{ headerShown: false }} />
+          {/* Change password while signed in (opened from Profile). */}
+          <Stack.Screen name="change-password" options={{ headerShown: false }} />
         </Stack.Protected>
 
         <Stack.Protected guard={!signedIn}>

@@ -218,6 +218,9 @@ export function Field({
   autoFocus,
   keyboardType,
   autoCapitalize,
+  secureTextEntry,
+  maxLength,
+  autoComplete,
 }: {
   label: string;
   value: string;
@@ -225,8 +228,12 @@ export function Field({
   placeholder?: string;
   multiline?: boolean;
   autoFocus?: boolean;
-  keyboardType?: 'default' | 'email-address';
+  keyboardType?: 'default' | 'email-address' | 'number-pad';
   autoCapitalize?: 'none' | 'sentences' | 'words';
+  // Hides what's typed (passwords).
+  secureTextEntry?: boolean;
+  maxLength?: number;
+  autoComplete?: 'password' | 'new-password' | 'one-time-code' | 'off';
 }) {
   const theme = useTheme();
   return (
@@ -246,6 +253,9 @@ export function Field({
         autoFocus={autoFocus}
         keyboardType={keyboardType}
         autoCapitalize={autoCapitalize}
+        secureTextEntry={secureTextEntry}
+        maxLength={maxLength}
+        autoComplete={autoComplete}
       />
     </View>
   );

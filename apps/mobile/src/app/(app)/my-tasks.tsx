@@ -6,7 +6,7 @@ import { getAssignedTasks, patchTask } from '@task/core/features/tasks/api';
 import { TaskStatus, priorityMeta, type TaskItem } from '@task/core/features/tasks/types';
 
 import { Chip, Empty, ErrorState, Loading, StatusGlyph } from '@/components/ui';
-import { STATUS_META, formatDueDate, nextStatus } from '@/features/tasks/display';
+import { DONE_GREEN, STATUS_META, checklistLabel, formatDueDate, nextStatus } from '@/features/tasks/display';
 import { useTheme } from '@/theme';
 
 type Filter = 'open' | 'today' | 'all';
@@ -113,6 +113,7 @@ export default function MyTasksScreen() {
           const prio = priorityMeta(item.priority);
           const done = item.status === TaskStatus.Complete;
           const due = formatDueDate(item.dueDate);
+          const checklist = checklistLabel(item);
 
           return (
             <View style={[styles.task, { borderColor: theme.border, backgroundColor: theme.bgHover }]}>
@@ -153,6 +154,9 @@ export default function MyTasksScreen() {
                   <Chip text={status.label} color={status.color} />
                   <Chip text={prio.label} color={prio.color} />
                   {due ? <Chip text={due.label} color={due.overdue ? theme.danger : theme.textSecondary} /> : null}
+                  {checklist ? (
+                    <Chip text={checklist.label} color={checklist.complete ? DONE_GREEN : theme.textSecondary} />
+                  ) : null}
                 </View>
               </Pressable>
             </View>

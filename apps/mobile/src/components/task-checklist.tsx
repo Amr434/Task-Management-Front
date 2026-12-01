@@ -6,9 +6,8 @@ import { en as t } from '@task/core/i18n/dictionaries/en';
 
 import { Icon } from '@/components/icon';
 import { PrimaryButton, Sheet } from '@/components/ui';
+import { DONE_GREEN as GREEN } from '@/features/tasks/display';
 import { useTheme } from '@/theme';
-
-const GREEN = '#2e9e5b';
 
 // What the bottom sheet is doing: adding new items, or renaming one.
 type Editing = { mode: 'add' } | { mode: 'rename'; item: ChecklistItem } | null;

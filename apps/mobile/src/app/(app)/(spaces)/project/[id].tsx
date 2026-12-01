@@ -7,7 +7,7 @@ import { InvitationTargetType } from '@task/core/features/invitations/types';
 
 import { AddRow, Chip, ErrorState, Loading, Sheet, StatusGlyph, StatusPill } from '@/components/ui';
 import { InviteSheet, type InviteTarget } from '@/components/invite-sheet';
-import { STATUS_META, STATUS_ORDER, formatDueDate, nextStatus } from '@/features/tasks/display';
+import { DONE_GREEN, STATUS_META, STATUS_ORDER, checklistLabel, formatDueDate, nextStatus } from '@/features/tasks/display';
 import { Icon } from '@/components/icon';
 import { useTheme } from '@/theme';
 
@@ -268,6 +268,7 @@ function TaskRow({
   const prio = priorityMeta(task.priority);
   const done = task.status === TaskStatus.Complete;
   const due = formatDueDate(task.dueDate);
+  const checklist = checklistLabel(task);
 
   return (
     <Pressable
@@ -295,10 +296,11 @@ function TaskRow({
         >
           {task.title}
         </Text>
-        {due || task.priority !== Priority.Low || task.assignees?.length ? (
+        {due || checklist || task.priority !== Priority.Low || task.assignees?.length ? (
           <View style={styles.meta}>
             {task.priority !== Priority.Low ? <Chip text={prio.label} color={prio.color} /> : null}
             {due ? <Chip text={due.label} color={due.overdue ? theme.danger : theme.textSecondary} /> : null}
+            {checklist ? <Chip text={checklist.label} color={checklist.complete ? DONE_GREEN : theme.textSecondary} /> : null}
             {task.assignees?.length ? <Chip text={`${task.assignees.length}`} color={theme.accent} /> : null}
           </View>
         ) : null}
@@ -322,6 +324,7 @@ function TaskCard({
   const prio = priorityMeta(task.priority);
   const done = task.status === TaskStatus.Complete;
   const due = formatDueDate(task.dueDate);
+  const checklist = checklistLabel(task);
 
   return (
     <Pressable
@@ -353,6 +356,7 @@ function TaskCard({
         {task.priority !== Priority.Low ? <Chip text={prio.label} color={prio.color} /> : null}
         {due ? <Chip text={due.label} color={due.overdue ? theme.danger : theme.textSecondary} /> : null}
         {subtasks ? <Chip text={`${subtasks} subtasks`} color={theme.textSecondary} /> : null}
+        {checklist ? <Chip text={checklist.label} color={checklist.complete ? DONE_GREEN : theme.textSecondary} /> : null}
         {task.assignees?.length ? <Chip text={`${task.assignees.length} assigned`} color={theme.accent} /> : null}
       </View>
     </Pressable>

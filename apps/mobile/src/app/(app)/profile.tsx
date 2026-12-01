@@ -4,7 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { useAuthStore } from '@task/core/features/auth/store/useAuthStore';
 import { UserRole, canManageUsers } from '@task/core/features/auth/types';
-import { roleLabel } from '@task/core/features/users/management';
+import { jobTitleLabel, roleLabel } from '@task/core/features/users/management';
 import { useProfilePicture } from '@task/core/features/users/hooks/useProfilePicture';
 import { en } from '@task/core/i18n/dictionaries/en';
 
@@ -86,6 +86,7 @@ export default function ProfileScreen() {
 
       <View style={styles.rows}>
         <Row label="Role" value={roleLabel(user?.role ?? UserRole.Member, en)} />
+        {user?.jobTitle ? <Row label={en.jobTitleColumn} value={jobTitleLabel(user.jobTitle, en)} /> : null}
         <Row label="Server" value={apiUrl} />
         <Row label="App version" value={Constants.expoConfig?.version ?? '1.0.0'} />
       </View>
@@ -102,11 +103,25 @@ export default function ProfileScreen() {
         <Icon name="chevronRight" size={18} color={theme.textFaint} />
       </Pressable>
 
+      <Pressable
+        onPress={() => router.push('/change-password')}
+        style={({ pressed }) => [
+          styles.manage,
+          styles.manageNext,
+          { borderColor: theme.border, backgroundColor: pressed ? theme.bgHover : theme.bgSurface },
+        ]}
+      >
+        <Icon name="key" size={20} color={theme.accent} />
+        <Text style={[styles.manageText, { color: theme.textPrimary }]}>{en.changePasswordTitle}</Text>
+        <Icon name="chevronRight" size={18} color={theme.textFaint} />
+      </Pressable>
+
       {canManageUsers(user?.role) ? (
         <Pressable
           onPress={() => router.push('/users')}
           style={({ pressed }) => [
             styles.manage,
+            styles.manageNext,
             { borderColor: theme.border, backgroundColor: pressed ? theme.bgHover : theme.bgSurface },
           ]}
         >
@@ -156,6 +171,8 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     borderWidth: 1,
   },
+  // Rows after the first sit closer together, as one group.
+  manageNext: { marginTop: 10 },
   manageText: { flex: 1, fontSize: 15, fontWeight: '600' },
   changePhoto: { fontSize: 14, fontWeight: '600', marginTop: 4 },
   cameraBadge: {

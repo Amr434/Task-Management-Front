@@ -1,4 +1,4 @@
-import { TaskStatus } from '@task/core/features/tasks/types';
+import { TaskStatus, type TaskItem } from '@task/core/features/tasks/types';
 
 // The web app renders status from CSS classes; mobile needs the same three
 // states as plain values. Colours match the web board columns.
@@ -53,3 +53,17 @@ export function formatDueDate(value?: string): { label: string; overdue: boolean
   const label = date.toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
   return { label, overdue: diffDays < 0 };
 }
+
+/**
+ * Checklist progress for a task row or card ("☑ 2/5"), or null when the task
+ * has no checklist. `complete` lets the caller colour it green.
+ */
+export function checklistLabel(task: Pick<TaskItem, 'checklistDone' | 'checklistTotal'>): { label: string; complete: boolean } | null {
+  const total = task.checklistTotal ?? 0;
+  if (total === 0) return null;
+  const done = task.checklistDone ?? 0;
+  return { label: `☑ ${done}/${total}`, complete: done === total };
+}
+
+// "Done" green, shared by checklist badges (matches the web).
+export const DONE_GREEN = '#2e9e5b';
