@@ -11,6 +11,7 @@ import { DateMenu, PriorityMenu, TagMenu, TagPills, AssigneeMenu, AvatarStack } 
 import { useSpaceStore } from '@task/core/store/useSpaceStore';
 import { useColumnGridTemplate } from '../hooks/useColumnGridTemplate';
 import { useI18n } from '@/contexts/I18nContext';
+import { ChecklistBadge } from './ChecklistBadge';
 
 // Indent of the name cell: set in CSS (.task-name-cell) from --depth, so
 // phones can use a smaller indent.
@@ -238,6 +239,8 @@ export const TaskRow: React.FC<TaskRowProps> = ({ task, childrenByParent, depth 
               <GitBranch size={13} /> {children.length}
             </button>
           )}
+
+          <ChecklistBadge task={task} />
 
           {visibleColumns.tags && tags.length > 0 && <TagPills tags={tags} onClick={(e) => { e.stopPropagation(); toggle('tag'); }} />}
 

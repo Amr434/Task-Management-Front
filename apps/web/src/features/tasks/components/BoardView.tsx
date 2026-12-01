@@ -9,6 +9,7 @@ import { PriorityMenu, AssigneeMenu, DateMenu, TagMenu, TagPills, AvatarStack } 
 import { assignUserToTask, removeUserFromTask } from '@task/core/features/tasks/api';
 import { useSpaceStore } from '@task/core/store/useSpaceStore';
 import { useFilteredTasks } from '@task/core/features/tasks/hooks/useFilteredTasks';
+import { ChecklistBadge } from './ChecklistBadge';
 
 export interface TaskPatch {
   priority?: number;
@@ -116,9 +117,10 @@ const TaskCard: React.FC<{
     >
       <div className="board-card-title">{task.title}</div>
 
-      {task.description && (
-        <div className="board-card-desc-indicator" title="Has description">
-          <AlignLeft size={15} />
+      {(task.description || (task.checklistTotal ?? 0) > 0) && (
+        <div className="board-card-desc-indicator">
+          {task.description && <span title="Has description"><AlignLeft size={15} /></span>}
+          <ChecklistBadge task={task} />
         </div>
       )}
 

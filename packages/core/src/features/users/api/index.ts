@@ -43,6 +43,12 @@ export const usersApi = {
     return apiClient.put<{ isActive: boolean }, ManagedUser>(`/Users/${id}/status`, { isActive });
   },
 
+  // Permanent. Their comments and history stay as "Deleted user"; spaces,
+  // dashboards and tasks they own pass to the person deleting them.
+  deleteUser: async (id: number): Promise<void> => {
+    return apiClient.delete(`/Users/${id}`);
+  },
+
   resetPassword: async (id: number, newPassword: string): Promise<ManagedUser> => {
     return apiClient.post<{ newPassword: string }, ManagedUser>(`/Users/${id}/reset-password`, { newPassword });
   },

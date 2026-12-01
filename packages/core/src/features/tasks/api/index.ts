@@ -1,5 +1,27 @@
 import apiClient from '../../../services/apiClient';
-import { TaskActivity, TaskItem, Tag, User } from '../types';
+import { ChecklistItem, TaskActivity, TaskItem, Tag, User } from '../types';
+
+// ---- Checklist (tick-box lines inside a task) ----
+
+export const getChecklist = async (taskId: number): Promise<ChecklistItem[]> =>
+  apiClient.get<ChecklistItem[], ChecklistItem[]>(`/Tasks/${taskId}/checklist`);
+
+export const addChecklistItem = async (taskId: number, text: string): Promise<ChecklistItem> =>
+  apiClient.post<{ text: string }, ChecklistItem>(`/Tasks/${taskId}/checklist`, { text });
+
+export const updateChecklistItem = async (
+  taskId: number,
+  itemId: number,
+  patch: { text?: string; isDone?: boolean },
+): Promise<ChecklistItem> =>
+  apiClient.put<typeof patch, ChecklistItem>(`/Tasks/${taskId}/checklist/${itemId}`, patch);
+
+export const deleteChecklistItem = async (taskId: number, itemId: number): Promise<void> =>
+  apiClient.delete(`/Tasks/${taskId}/checklist/${itemId}`);
+
+// itemIds: every item of the task, in the new order.
+export const reorderChecklist = async (taskId: number, itemIds: number[]): Promise<ChecklistItem[]> =>
+  apiClient.put<{ itemIds: number[] }, ChecklistItem[]>(`/Tasks/${taskId}/checklist/order`, { itemIds });
 
 
 export interface CreateTaskDTO {

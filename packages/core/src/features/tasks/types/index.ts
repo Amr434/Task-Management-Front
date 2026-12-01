@@ -89,6 +89,21 @@ export enum TaskActivityType {
   CommentReopened = 16,
   AttachmentAdded = 17,
   AttachmentDeleted = 18,
+  ChecklistItemAdded = 19,
+  ChecklistItemCompleted = 20,
+  ChecklistItemReopened = 21,
+  ChecklistItemDeleted = 22,
+}
+
+// One tick-box line in a task's checklist.
+export interface ChecklistItem {
+  id: number;
+  taskItemId: number;
+  text: string;
+  isDone: boolean;
+  order: number;
+  completedBy?: User | null;
+  completedAtUtc?: string | null;
 }
 
 // One entry in a task's history (backend TaskActivityDto). Status and priority
@@ -125,6 +140,9 @@ export interface TaskItem {
   status: TaskStatus;
   tags?: Tag[];
   assignees?: User[];
+  // Checklist progress for the "2/5" badge (0/0 = no checklist).
+  checklistTotal?: number;
+  checklistDone?: number;
   projectName?: string;
   spaceName?: string;
 }

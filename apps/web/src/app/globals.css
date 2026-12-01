@@ -605,6 +605,8 @@ body {
   font-size: 14px;
   line-height: 1.5;
   margin: 0;
+  /* Messages may be split into paragraphs with blank lines. */
+  white-space: pre-line;
 }
 
 /* Language Toggle */
@@ -2107,6 +2109,9 @@ body {
 }
 
 .board-card-desc-indicator {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   color: var(--text-secondary);
   margin-bottom: 8px;
 }
@@ -5722,6 +5727,205 @@ body {
   background: var(--bg-hover);
   color: var(--text-primary);
   font-size: 14px;
+}
+
+/* ---- Task checklist (task detail sidebar) ---- */
+.tds-checklist-section {
+  margin-bottom: 4px;
+}
+
+.tds-checklist-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.tds-checklist-header h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.tds-checklist-count {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.tds-checklist-link,
+.tds-checklist-add {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  font: inherit;
+  font-size: 13px;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.tds-checklist-link:hover,
+.tds-checklist-add:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.tds-checklist-bar {
+  height: 6px;
+  margin-bottom: 10px;
+  border-radius: 999px;
+  background: var(--bg-hover);
+  overflow: hidden;
+}
+
+.tds-checklist-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--accent-color);
+  transition: width 0.2s ease;
+}
+
+.tds-checklist-bar-fill.complete {
+  background: #2e9e5b;
+}
+
+.tds-checklist-list {
+  list-style: none;
+  margin: 0 0 6px;
+  padding: 0;
+}
+
+.tds-checklist-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 6px;
+  border-radius: 6px;
+  border-top: 2px solid transparent;
+}
+
+.tds-checklist-item:hover {
+  background: var(--bg-hover);
+}
+
+.tds-checklist-item.dragging {
+  opacity: 0.4;
+}
+
+.tds-checklist-item.drop-target {
+  border-top-color: var(--accent-color);
+}
+
+.tds-checklist-grip {
+  display: flex;
+  color: var(--text-secondary);
+  opacity: 0;
+  cursor: grab;
+}
+
+.tds-checklist-item:hover .tds-checklist-grip {
+  opacity: 0.7;
+}
+
+.tds-checklist-box {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 1.5px solid var(--text-secondary);
+  border-radius: 4px;
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+}
+
+.tds-checklist-box.checked {
+  border-color: #2e9e5b;
+  background: #2e9e5b;
+}
+
+.tds-checklist-text {
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+  cursor: text;
+}
+
+.tds-checklist-item.done .tds-checklist-text {
+  color: var(--text-secondary);
+  text-decoration: line-through;
+}
+
+.tds-checklist-input {
+  flex: 1;
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid var(--accent-color);
+  border-radius: 6px;
+  background: var(--bg-main);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 14px;
+  outline: none;
+}
+
+.tds-checklist-delete {
+  display: flex;
+  padding: 4px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--text-secondary);
+  opacity: 0;
+  cursor: pointer;
+}
+
+.tds-checklist-item:hover .tds-checklist-delete,
+.tds-checklist-delete:focus-visible {
+  opacity: 1;
+}
+
+.tds-checklist-delete:hover {
+  color: #e2445c;
+  background: rgba(226, 68, 92, 0.1);
+}
+
+.tds-checklist-add-row {
+  padding: 0 6px;
+}
+
+/* "2/5" checklist badge on task rows and board cards. */
+.checklist-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 7px;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.checklist-badge.complete {
+  border-color: color-mix(in srgb, #2e9e5b 45%, transparent);
+  color: #2e9e5b;
 }
 
 /* ---- Change password modal ---- */

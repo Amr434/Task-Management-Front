@@ -339,6 +339,10 @@ export const ar: Dictionary = {
   deactivateUserConfirm: 'سيتم تسجيل خروج {name} ولن يتمكن من تسجيل الدخول حتى يتم تفعيله مرة أخرى.',
   changeRoleTitle: 'تغيير الدور',
   changeRoleConfirm: 'تغيير {name} إلى {role}؟',
+  deleteUser: 'حذف',
+  deleteUserTitle: 'حذف {name} نهائيًا؟',
+  deleteUserConfirm: 'لا يمكن التراجع عن هذا الإجراء. سيتم تسجيل خروج {name} وحذف حسابه نهائيًا: لن يتمكن من تسجيل الدخول مرة أخرى، ويمكن استخدام بريده الإلكتروني لحساب جديد.\n\nستبقى تعليقاته وسجل المهام ظاهرة باسم "مستخدم محذوف". وستنتقل إليك المساحات ولوحات المعلومات والمهام التي يملكها.\n\nإذا كنت قد تحتاج إلى الحساب لاحقًا، فقم بتعطيله بدلًا من حذفه.',
+  deleteUserButton: 'حذف المستخدم',
   adminCanCreateMembersOnly: 'يمكن للمسؤولين إنشاء أعضاء فقط.',
   userManagementRules: 'المسؤول الأعلى يدير المسؤولين والأعضاء. المسؤولون يديرون الأعضاء فقط.',
 
@@ -395,6 +399,20 @@ export const ar: Dictionary = {
   historyCommentReopened: 'أعاد فتح تعليق: "{to}"',
   historyAttachmentAdded: 'أرفق {to}',
   historyAttachmentDeleted: 'حذف المرفق {from}',
+  historyChecklistAdded: 'أضاف عنصر قائمة تحقق "{to}"',
+  historyChecklistCompleted: 'أنجز "{to}"',
+  historyChecklistReopened: 'ألغى إنجاز "{to}"',
+  historyChecklistDeleted: 'حذف عنصر قائمة التحقق "{from}"',
+
+  // Checklist
+  checklist: 'قائمة التحقق',
+  addChecklistItem: 'إضافة عنصر',
+  addChecklistItemHint: 'اضغط Enter للإضافة و Esc للإلغاء',
+  deleteChecklistItem: 'حذف العنصر',
+  hideCompletedItems: 'إخفاء المنجز',
+  showCompletedItems: 'إظهار المنجز ({count})',
+  checklistProgress: 'تم إنجاز {done} من {total}',
+  checkedBy: 'أنجزه {name}',
 
   // Notification list (the bell).
   notifications: 'الإشعارات',

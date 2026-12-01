@@ -71,6 +71,16 @@ export function useManagedUsers(enabled: boolean) {
     [run],
   );
 
+  const deleteUser = useCallback(async (user: ManagedUser) => {
+    setBusy(true);
+    try {
+      await usersApi.deleteUser(user.id);
+      setUsers((prev) => prev.filter((u) => u.id !== user.id));
+    } finally {
+      setBusy(false);
+    }
+  }, []);
+
   const createUser = useCallback(
     async (data: RegisterUserRequest) => {
       setBusy(true);
@@ -84,5 +94,8 @@ export function useManagedUsers(enabled: boolean) {
     [reload],
   );
 
-  return { users, isLoading, error, busy, reload, setStatus, updateRole, updateJobTitle, resetPassword, createUser };
+  return {
+    users, isLoading, error, busy, reload,
+    setStatus, updateRole, updateJobTitle, resetPassword, createUser, deleteUser,
+  };
 }

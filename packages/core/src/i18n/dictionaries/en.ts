@@ -335,6 +335,10 @@ export const en = {
   resetPasswordMessage: 'Enter a temporary password. {name} will be signed out and must change it on next login.',
   deactivateUserTitle: 'Deactivate user',
   deactivateUserConfirm: '{name} will be signed out and won\'t be able to log in until reactivated.',
+  deleteUser: 'Delete',
+  deleteUserTitle: 'Delete {name} permanently?',
+  deleteUserConfirm: "This can't be undone. {name} will be signed out and their account removed for good: they can never sign in again, and their email can be used for a new account.\n\nTheir comments and task history stay, shown as \"Deleted user\". Spaces, dashboards and tasks they own will be moved to you.\n\nIf you might need the account again, deactivate it instead.",
+  deleteUserButton: 'Delete user',
   changeRoleTitle: 'Change role',
   changeRoleConfirm: 'Change {name} to {role}?',
   adminCanCreateMembersOnly: 'Admins can create Members only.',
@@ -393,6 +397,20 @@ export const en = {
   historyCommentReopened: 'reopened a comment: "{to}"',
   historyAttachmentAdded: 'attached {to}',
   historyAttachmentDeleted: 'removed attachment {from}',
+  historyChecklistAdded: 'added checklist item "{to}"',
+  historyChecklistCompleted: 'checked "{to}"',
+  historyChecklistReopened: 'unchecked "{to}"',
+  historyChecklistDeleted: 'removed checklist item "{from}"',
+
+  // Checklist
+  checklist: 'Checklist',
+  addChecklistItem: 'Add an item',
+  addChecklistItemHint: 'Press Enter to add, Esc to cancel',
+  deleteChecklistItem: 'Delete item',
+  hideCompletedItems: 'Hide completed',
+  showCompletedItems: 'Show completed ({count})',
+  checklistProgress: '{done} of {total} done',
+  checkedBy: 'Checked by {name}',
 
   // Notification list (the bell). {name}, {task}, {target} and {date} are
   // filled in by describeNotification().

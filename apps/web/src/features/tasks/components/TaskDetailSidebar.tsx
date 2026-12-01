@@ -10,6 +10,7 @@ import { TaskComments } from '@/features/comments/components/TaskComments';
 import { useI18n } from '@/contexts/I18nContext';
 import { TaskAttachments } from '@/features/attachments/components/TaskAttachments';
 import { TaskHistory } from './TaskHistory';
+import { TaskChecklist } from './TaskChecklist';
 import { RichTextEditor } from './RichTextEditor';
 
 export const TaskDetailSidebar: React.FC = () => {
@@ -298,6 +299,17 @@ export const TaskDetailSidebar: React.FC = () => {
             />
           </div>
 
+          <div className="tds-divider" />
+
+          {/* Checklist */}
+          <TaskChecklist
+            key={task.id}
+            taskId={task.id}
+            onSaved={(p) => {
+              updateTaskLocally(task!.id, { checklistTotal: p.total, checklistDone: p.done });
+              bumpHistory();
+            }}
+          />
           <div className="tds-divider" />
 
           {/* Attachments Section */}

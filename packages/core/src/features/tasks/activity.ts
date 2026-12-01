@@ -82,6 +82,14 @@ export function describeActivity(a: TaskActivity, t: Dictionary, locale?: string
       return fill(t.historyAttachmentAdded, from, to);
     case TaskActivityType.AttachmentDeleted:
       return fill(t.historyAttachmentDeleted, from, to);
+    case TaskActivityType.ChecklistItemAdded:
+      return fill(t.historyChecklistAdded, from, to);
+    case TaskActivityType.ChecklistItemCompleted:
+      return fill(t.historyChecklistCompleted, from, to);
+    case TaskActivityType.ChecklistItemReopened:
+      return fill(t.historyChecklistReopened, from, to);
+    case TaskActivityType.ChecklistItemDeleted:
+      return fill(t.historyChecklistDeleted, from, to);
     default:
       return '';
   }

@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useMemo, useState } from 'react';
-import { KeyRound, Search, ShieldCheck, ShieldOff, UserCheck, UserPlus, UserX } from 'lucide-react';
+import { KeyRound, Search, ShieldCheck, ShieldOff, Trash2, UserCheck, UserPlus, UserX } from 'lucide-react';
 import { useAuthStore } from '@task/core/features/auth/store/useAuthStore';
 import { JobTitle, UserRole, canManageUsers } from '@task/core/features/auth/types';
 import { ManagedUser } from '@task/core/features/users/types';
@@ -31,7 +31,7 @@ export default function UsersPage() {
   const currentRole = currentUser?.role ?? UserRole.Member;
   const allowed = canManageUsers(currentRole);
 
-  const { users, isLoading, error, busy, setStatus, updateRole, updateJobTitle, resetPassword, createUser } =
+  const { users, isLoading, error, busy, setStatus, updateRole, updateJobTitle, resetPassword, createUser, deleteUser } =
     useManagedUsers(allowed);
 
   const [search, setSearch] = useState('');
@@ -41,6 +41,7 @@ export default function UsersPage() {
   const [pendingDeactivate, setPendingDeactivate] = useState<ManagedUser | null>(null);
   const [pendingRole, setPendingRole] = useState<{ user: ManagedUser; role: UserRole } | null>(null);
   const [pendingReset, setPendingReset] = useState<ManagedUser | null>(null);
+  const [pendingDelete, setPendingDelete] = useState<ManagedUser | null>(null);
 
   const filtered = useMemo(() => filterUsers(users, search), [users, search]);
 
@@ -183,6 +184,10 @@ export default function UsersPage() {
                               <UserCheck size={14} /> {t.activate}
                             </button>
                           )}
+                          <button type="button" className="users-action-btn danger" disabled={busy}
+                            onClick={() => setPendingDelete(user)}>
+                            <Trash2 size={14} /> {t.deleteUser}
+                          </button>
                         </div>
                       )}
                     </td>
@@ -215,6 +220,19 @@ export default function UsersPage() {
           loading={busy}
           onClose={() => setPendingDeactivate(null)}
           onConfirm={() => attempt(() => setStatus(pendingDeactivate, false), () => setPendingDeactivate(null))}
+        />
+      )}
+
+      {pendingDelete && (
+        <ConfirmDialog
+          title={t.deleteUserTitle.replace('{name}', userFullName(pendingDelete))}
+          message={t.deleteUserConfirm.replaceAll('{name}', userFullName(pendingDelete))}
+          confirmLabel={t.deleteUserButton}
+          cancelLabel={t.cancel}
+          danger
+          loading={busy}
+          onClose={() => setPendingDelete(null)}
+          onConfirm={() => attempt(() => deleteUser(pendingDelete), () => setPendingDelete(null))}
         />
       )}
 

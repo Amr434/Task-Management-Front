@@ -39,6 +39,9 @@ services:
       ASPNETCORE_URLS: http://+:8080
       ConnectionStrings__DefaultConnection: "Server=host.docker.internal,1433;Database=${DB_NAME};User Id=${DB_USER};Password=${DB_PASSWORD};Encrypt=True;TrustServerCertificate=True;MultipleActiveResultSets=True"
       Jwt__Key: ${JWT_KEY}
+      # Links in emails (welcome, password reset, notifications) point here.
+      # Without it they'd use appsettings.json's http://localhost:3000.
+      EmailSettings__AppBaseUrl: ${PUBLIC_URL}
       # appsettings.json uses a Windows path ("App_Data\attachments"); override for Linux.
       Attachments__StoragePath: /app/App_Data/attachments
     volumes:

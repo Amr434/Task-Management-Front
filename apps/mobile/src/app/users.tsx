@@ -54,7 +54,7 @@ export default function UsersScreen() {
   const currentRole = currentUser?.role ?? UserRole.Member;
   const allowed = canManageUsers(currentRole);
 
-  const { users, isLoading, error, busy, reload, setStatus, updateRole, updateJobTitle, resetPassword, createUser } =
+  const { users, isLoading, error, busy, reload, setStatus, updateRole, updateJobTitle, resetPassword, createUser, deleteUser } =
     useManagedUsers(allowed);
 
   const [search, setSearch] = useState('');
@@ -111,6 +111,18 @@ export default function UsersScreen() {
       { text: t.cancel, style: 'cancel' },
       { text: t.deactivate, style: 'destructive', onPress: () => void attempt(() => setStatus(user, false)) },
     ]),
+    );
+
+  const confirmDelete = (user: ManagedUser) =>
+    afterSheetCloses(() =>
+      Alert.alert(
+        t.deleteUserTitle.replace('{name}', userFullName(user)),
+        t.deleteUserConfirm.replaceAll('{name}', userFullName(user)),
+        [
+          { text: t.cancel, style: 'cancel' },
+          { text: t.deleteUserButton, style: 'destructive', onPress: () => void attempt(() => deleteUser(user)) },
+        ],
+      ),
     );
 
   const confirmRole = (user: ManagedUser, role: UserRole) =>
@@ -279,6 +291,7 @@ export default function UsersScreen() {
                 onPress={() => attempt(() => setStatus(sheet.user, true))}
               />
             )}
+            <SheetOption label={t.deleteUserButton} color={theme.danger} onPress={() => confirmDelete(sheet.user)} />
           </View>
         ) : null}
 
