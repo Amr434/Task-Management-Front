@@ -1,6 +1,6 @@
 import apiClient from '../../../services/apiClient';
 import { AuthUser, JobTitle, UserRole } from '../../auth/types';
-import { ManagedUser } from '../types';
+import { ManagedUser, UserDeletionPreview } from '../types';
 import type { UploadFile } from '../../attachments/api';
 
 export const usersApi = {
@@ -45,6 +45,11 @@ export const usersApi = {
 
   // Permanent. Their comments and history stay as "Deleted user"; spaces,
   // dashboards and tasks they own pass to the person deleting them.
+  // What deleting would remove or move, for the warning shown before confirming.
+  getDeletionPreview: async (id: number): Promise<UserDeletionPreview> => {
+    return apiClient.get<never, UserDeletionPreview>(`/Users/${id}/delete-preview`);
+  },
+
   deleteUser: async (id: number): Promise<void> => {
     return apiClient.delete(`/Users/${id}`);
   },

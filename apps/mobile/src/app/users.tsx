@@ -16,10 +16,12 @@ import { JobTitle, UserRole, canManageUsers } from '@task/core/features/auth/typ
 import { en as t } from '@task/core/i18n/dictionaries/en';
 import { ManagedUser } from '@task/core/features/users/types';
 import { useManagedUsers } from '@task/core/features/users/hooks/useManagedUsers';
+import { usersApi } from '@task/core/features/users/api';
 import {
   JOB_TITLES,
   canChangeRoles,
   creatableRoles,
+  deletionPreviewLines,
   filterUsers,
   isValidTemporaryPassword,
   jobTitleLabel,
@@ -113,17 +115,26 @@ export default function UsersScreen() {
     ]),
     );
 
+  // Checks what the delete would do first, so tasks that would be lost
+  // (Personal List, subtasks included) are warned about at the top.
   const confirmDelete = (user: ManagedUser) =>
-    afterSheetCloses(() =>
+    afterSheetCloses(async () => {
+      let extra = '';
+      try {
+        const lines = deletionPreviewLines(await usersApi.getDeletionPreview(user.id), t);
+        extra = [lines.danger ? `⚠️ ${lines.danger}` : null, ...lines.info].filter(Boolean).join('\n\n');
+      } catch {
+        extra = t.deleteUserPreviewFailed;
+      }
       Alert.alert(
         t.deleteUserTitle.replace('{name}', userFullName(user)),
-        t.deleteUserConfirm.replaceAll('{name}', userFullName(user)),
+        [extra, t.deleteUserConfirm.replaceAll('{name}', userFullName(user))].filter(Boolean).join('\n\n'),
         [
           { text: t.cancel, style: 'cancel' },
           { text: t.deleteUserButton, style: 'destructive', onPress: () => void attempt(() => deleteUser(user)) },
         ],
-      ),
-    );
+      );
+    });
 
   const confirmRole = (user: ManagedUser, role: UserRole) =>
     afterSheetCloses(() =>

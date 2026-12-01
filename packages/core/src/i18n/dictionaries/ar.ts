@@ -343,6 +343,12 @@ export const ar: Dictionary = {
   deleteUserTitle: 'حذف {name} نهائيًا؟',
   deleteUserConfirm: 'لا يمكن التراجع عن هذا الإجراء. سيتم تسجيل خروج {name} وحذف حسابه نهائيًا: لن يتمكن من تسجيل الدخول مرة أخرى، ويمكن استخدام بريده الإلكتروني لحساب جديد.\n\nستبقى تعليقاته وسجل المهام ظاهرة باسم "مستخدم محذوف". وستنتقل إليك المساحات ولوحات المعلومات والمهام التي يملكها.\n\nإذا كنت قد تحتاج إلى الحساب لاحقًا، فقم بتعطيله بدلًا من حذفه.',
   deleteUserButton: 'حذف المستخدم',
+  deleteUserChecking: 'جارٍ التحقق مما يملكه {name}...',
+  deleteUserPersonalTasks: 'سيتم حذف {count} مهمة من قائمته الشخصية نهائيًا.',
+  deleteUserPersonalTasksWithSubtasks: 'سيتم حذف {count} مهمة من قائمته الشخصية نهائيًا، منها {subtasks} مهمة فرعية.',
+  deleteUserWillMove: 'سينتقل إليك: {spaces} مساحة مشتركة و{tasks} مهمة أنشأها.',
+  deleteUserCommentsKept: 'ستبقى {count} تعليقات ظاهرة باسم "مستخدم محذوف".',
+  deleteUserPreviewFailed: 'تعذّر التحقق مما يملكه هذا المستخدم. لا يزال الحذف ممكنًا.',
   adminCanCreateMembersOnly: 'يمكن للمسؤولين إنشاء أعضاء فقط.',
   userManagementRules: 'المسؤول الأعلى يدير المسؤولين والأعضاء. المسؤولون يديرون الأعضاء فقط.',
 

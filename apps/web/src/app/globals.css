@@ -5729,6 +5729,40 @@ body {
   font-size: 14px;
 }
 
+/* ---- Delete user confirmation ---- */
+.delete-user-checking {
+  margin: 0 0 12px;
+}
+
+.delete-user-warning {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0 0 14px;
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, #e2445c 45%, transparent);
+  border-radius: 8px;
+  background: color-mix(in srgb, #e2445c 12%, transparent);
+  color: var(--text-primary);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.45;
+}
+
+.delete-user-warning svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: #e2445c;
+}
+
+.delete-user-info {
+  margin: 0 0 14px;
+  padding-inline-start: 18px;
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
 /* ---- Task checklist (task detail sidebar) ---- */
 .tds-checklist-section {
   margin-bottom: 4px;

@@ -1,5 +1,17 @@
 import { JobTitle, UserRole } from '../auth/types';
 
+// GET /Users/{id}/delete-preview: what deleting this user would do.
+export interface UserDeletionPreview {
+  // Tasks in their Personal List, deleted for good (subtasks included).
+  personalTasks: number;
+  personalSubtasks: number;
+  // Moved to the person deleting them.
+  spacesToTransfer: number;
+  tasksToTransfer: number;
+  // Stay, shown as "Deleted user".
+  commentsKept: number;
+}
+
 // A user as returned by GET /Users/manage.
 export interface ManagedUser {
   id: number;

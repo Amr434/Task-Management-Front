@@ -19,6 +19,7 @@ import { useI18n } from '@/contexts/I18nContext';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { PromptDialog } from '@/components/ui/PromptDialog';
 import { CreateUserModal } from '@/features/users/components/CreateUserModal';
+import { DeleteUserDialog } from '@/features/users/components/DeleteUserDialog';
 import { UserAvatar } from '@/components/ui/UserAvatar';
 
 // User management. Super Admin: Admins + Members. Admin: Members only.
@@ -224,13 +225,9 @@ export default function UsersPage() {
       )}
 
       {pendingDelete && (
-        <ConfirmDialog
-          title={t.deleteUserTitle.replace('{name}', userFullName(pendingDelete))}
-          message={t.deleteUserConfirm.replaceAll('{name}', userFullName(pendingDelete))}
-          confirmLabel={t.deleteUserButton}
-          cancelLabel={t.cancel}
-          danger
-          loading={busy}
+        <DeleteUserDialog
+          user={pendingDelete}
+          busy={busy}
           onClose={() => setPendingDelete(null)}
           onConfirm={() => attempt(() => deleteUser(pendingDelete), () => setPendingDelete(null))}
         />

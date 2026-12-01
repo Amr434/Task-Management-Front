@@ -1,5 +1,5 @@
 import { JobTitle, UserRole } from '../auth/types';
-import { ManagedUser } from './types';
+import { ManagedUser, UserDeletionPreview } from './types';
 
 // Shared user-management helpers for web and mobile. Pure functions only (no
 // DOM, no React Native) so both apps render the same rules and labels.
@@ -58,6 +58,37 @@ export const jobTitleLabel = (jobTitle: JobTitle | undefined | null, t: JobTitle
     default:
       return t.jobTitleNone;
   }
+};
+
+export interface DeletionPreviewLabels {
+  deleteUserPersonalTasks: string;
+  deleteUserPersonalTasksWithSubtasks: string;
+  deleteUserWillMove: string;
+  deleteUserCommentsKept: string;
+}
+
+// The warning lines for the delete confirmation, from the preview counts.
+// `danger` is what will be lost for good; `info` is what moves or stays.
+export const deletionPreviewLines = (
+  p: UserDeletionPreview,
+  t: DeletionPreviewLabels,
+): { danger: string | null; info: string[] } => {
+  const danger =
+    p.personalTasks === 0
+      ? null
+      : (p.personalSubtasks > 0 ? t.deleteUserPersonalTasksWithSubtasks : t.deleteUserPersonalTasks)
+          .replace('{count}', String(p.personalTasks))
+          .replace('{subtasks}', String(p.personalSubtasks));
+  const info: string[] = [];
+  if (p.spacesToTransfer > 0 || p.tasksToTransfer > 0) {
+    info.push(
+      t.deleteUserWillMove
+        .replace('{spaces}', String(p.spacesToTransfer))
+        .replace('{tasks}', String(p.tasksToTransfer)),
+    );
+  }
+  if (p.commentsKept > 0) info.push(t.deleteUserCommentsKept.replace('{count}', String(p.commentsKept)));
+  return { danger, info };
 };
 
 export const userFullName = (u: Pick<ManagedUser, 'firstName' | 'lastName'>): string =>
