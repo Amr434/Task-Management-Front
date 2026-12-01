@@ -13,6 +13,7 @@ export enum JobTitle {
   Pmo = 1,
   ProjectManager = 2,
   SoftwareDevelopmentLead = 3,
+  SoftwareDeveloper = 4,
 }
 
 // Who may open the user-management screen. The backend enforces the real

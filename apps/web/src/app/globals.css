@@ -5775,6 +5775,19 @@ body {
   text-align: center;
 }
 
+/* Status badges ("Active", "Temporary password"): spaced apart whether they
+   sit side by side or wrap onto two lines. */
+.users-status-cell {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.users-status-cell .users-badge {
+  margin-inline-end: 0;
+}
+
 /* Inline position picker in the users table. */
 .users-select.compact {
   width: auto;

@@ -143,12 +143,14 @@ export default function UsersPage() {
                       )}
                     </td>
                     <td>
-                      <span className={`users-badge ${user.isActive ? 'active' : 'inactive'}`}>
-                        {user.isActive ? t.statusActive : t.statusInactive}
-                      </span>
-                      {user.mustChangePassword && (
-                        <span className="users-badge temp">{t.temporaryPasswordBadge}</span>
-                      )}
+                      <div className="users-status-cell">
+                        <span className={`users-badge ${user.isActive ? 'active' : 'inactive'}`}>
+                          {user.isActive ? t.statusActive : t.statusInactive}
+                        </span>
+                        {user.mustChangePassword && (
+                          <span className="users-badge temp">{t.temporaryPasswordBadge}</span>
+                        )}
+                      </div>
                     </td>
                     <td>
                       {user.canManage && (

@@ -315,6 +315,7 @@ export const ar: Dictionary = {
   jobTitlePmo: 'مكتب إدارة المشاريع (PMO)',
   jobTitleProjectManager: 'مدير المشروع',
   jobTitleSoftwareDevelopmentLead: 'قائد تطوير البرمجيات',
+  jobTitleSoftwareDeveloper: 'مطور برمجيات',
   changePosition: 'تغيير المنصب',
   statusActive: 'نشط',
   statusInactive: 'غير نشط',
