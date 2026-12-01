@@ -3,13 +3,15 @@
 import React, { useMemo, useState } from 'react';
 import { KeyRound, Search, ShieldCheck, ShieldOff, UserCheck, UserPlus, UserX } from 'lucide-react';
 import { useAuthStore } from '@task/core/features/auth/store/useAuthStore';
-import { UserRole, canManageUsers } from '@task/core/features/auth/types';
+import { JobTitle, UserRole, canManageUsers } from '@task/core/features/auth/types';
 import { ManagedUser } from '@task/core/features/users/types';
 import { useManagedUsers } from '@task/core/features/users/hooks/useManagedUsers';
 import {
+  JOB_TITLES,
   canChangeRoles,
   filterUsers,
   isValidTemporaryPassword,
+  jobTitleLabel,
   roleLabel,
   userFullName,
 } from '@task/core/features/users/management';
@@ -29,7 +31,7 @@ export default function UsersPage() {
   const currentRole = currentUser?.role ?? UserRole.Member;
   const allowed = canManageUsers(currentRole);
 
-  const { users, isLoading, error, busy, setStatus, updateRole, resetPassword, createUser } =
+  const { users, isLoading, error, busy, setStatus, updateRole, updateJobTitle, resetPassword, createUser } =
     useManagedUsers(allowed);
 
   const [search, setSearch] = useState('');
@@ -90,6 +92,7 @@ export default function UsersPage() {
               <tr>
                 <th>{t.userColumn}</th>
                 <th>{t.roleColumn}</th>
+                <th>{t.jobTitleColumn}</th>
                 <th>{t.statusColumn}</th>
                 <th />
               </tr>
@@ -97,7 +100,7 @@ export default function UsersPage() {
             <tbody>
               {filtered.length === 0 ? (
                 <tr>
-                  <td colSpan={4} className="dashboard-table-empty">{t.noUsersFound}</td>
+                  <td colSpan={5} className="dashboard-table-empty">{t.noUsersFound}</td>
                 </tr>
               ) : (
                 filtered.map((user) => (
@@ -121,6 +124,23 @@ export default function UsersPage() {
                     </td>
                     <td>
                       <span className={`users-badge role-${user.role}`}>{roleLabel(user.role, t)}</span>
+                    </td>
+                    <td>
+                      {user.canManage ? (
+                        <select
+                          className="users-select compact"
+                          aria-label={t.changePosition}
+                          value={user.jobTitle ?? JobTitle.None}
+                          disabled={busy}
+                          onChange={(e) => attempt(() => updateJobTitle(user, Number(e.target.value) as JobTitle))}
+                        >
+                          {JOB_TITLES.map((jt) => (
+                            <option key={jt} value={jt}>{jobTitleLabel(jt, t)}</option>
+                          ))}
+                        </select>
+                      ) : (
+                        <span className="users-position">{jobTitleLabel(user.jobTitle, t)}</span>
+                      )}
                     </td>
                     <td>
                       <span className={`users-badge ${user.isActive ? 'active' : 'inactive'}`}>

@@ -1,4 +1,4 @@
-import { UserRole } from '../auth/types';
+import { JobTitle, UserRole } from '../auth/types';
 
 // A user as returned by GET /Users/manage.
 export interface ManagedUser {
@@ -7,6 +7,7 @@ export interface ManagedUser {
   lastName: string;
   email: string;
   role: UserRole;
+  jobTitle: JobTitle;
   isActive: boolean;
   mustChangePassword: boolean;
   avatarUrl?: string | null;

@@ -2,8 +2,14 @@
 
 import React, { useState } from 'react';
 import { X } from 'lucide-react';
-import { RegisterUserRequest, UserRole } from '@task/core/features/auth/types';
-import { creatableRoles, isValidTemporaryPassword, roleLabel } from '@task/core/features/users/management';
+import { JobTitle, RegisterUserRequest, UserRole } from '@task/core/features/auth/types';
+import {
+  JOB_TITLES,
+  creatableRoles,
+  isValidTemporaryPassword,
+  jobTitleLabel,
+  roleLabel,
+} from '@task/core/features/users/management';
 import { useI18n } from '@/contexts/I18nContext';
 
 interface CreateUserModalProps {
@@ -24,6 +30,7 @@ export const CreateUserModal: React.FC<CreateUserModalProps> = ({ currentRole, o
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [role, setRole] = useState<UserRole>(UserRole.Member);
+  const [jobTitle, setJobTitle] = useState<JobTitle>(JobTitle.None);
   const [error, setError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
 
@@ -41,6 +48,7 @@ export const CreateUserModal: React.FC<CreateUserModalProps> = ({ currentRole, o
         email: email.trim(),
         password,
         role: roles.includes(role) ? role : UserRole.Member,
+        jobTitle,
       });
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
@@ -93,6 +101,15 @@ export const CreateUserModal: React.FC<CreateUserModalProps> = ({ currentRole, o
             ) : (
               <span className="users-hint">{t.roleMember} · {t.adminCanCreateMembersOnly}</span>
             )}
+          </div>
+
+          <div className="form-group">
+            <label htmlFor="user-job-title">{t.jobTitleColumn}</label>
+            <select id="user-job-title" className="users-select" value={jobTitle} onChange={(e) => setJobTitle(Number(e.target.value) as JobTitle)}>
+              {JOB_TITLES.map((jt) => (
+                <option key={jt} value={jt}>{jobTitleLabel(jt, t)}</option>
+              ))}
+            </select>
           </div>
 
           <div className="modal-actions">

@@ -1,4 +1,4 @@
-import { UserRole } from '../auth/types';
+import { JobTitle, UserRole } from '../auth/types';
 import { ManagedUser } from './types';
 
 // Shared user-management helpers for web and mobile. Pure functions only (no
@@ -27,6 +27,34 @@ export interface RoleLabels {
 
 export const roleLabel = (role: UserRole, t: RoleLabels): string =>
   role === UserRole.SuperAdmin ? t.roleSuperAdmin : role === UserRole.Admin ? t.roleAdmin : t.roleMember;
+
+// Positions in the order the pickers list them.
+export const JOB_TITLES: JobTitle[] = [
+  JobTitle.None,
+  JobTitle.Pmo,
+  JobTitle.ProjectManager,
+  JobTitle.SoftwareDevelopmentLead,
+];
+
+export interface JobTitleLabels {
+  jobTitleNone: string;
+  jobTitlePmo: string;
+  jobTitleProjectManager: string;
+  jobTitleSoftwareDevelopmentLead: string;
+}
+
+export const jobTitleLabel = (jobTitle: JobTitle | undefined | null, t: JobTitleLabels): string => {
+  switch (jobTitle) {
+    case JobTitle.Pmo:
+      return t.jobTitlePmo;
+    case JobTitle.ProjectManager:
+      return t.jobTitleProjectManager;
+    case JobTitle.SoftwareDevelopmentLead:
+      return t.jobTitleSoftwareDevelopmentLead;
+    default:
+      return t.jobTitleNone;
+  }
+};
 
 export const userFullName = (u: Pick<ManagedUser, 'firstName' | 'lastName'>): string =>
   `${u.firstName} ${u.lastName}`.trim();

@@ -12,15 +12,17 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { useAuthStore } from '@task/core/features/auth/store/useAuthStore';
-import { UserRole, canManageUsers } from '@task/core/features/auth/types';
+import { JobTitle, UserRole, canManageUsers } from '@task/core/features/auth/types';
 import { en as t } from '@task/core/i18n/dictionaries/en';
 import { ManagedUser } from '@task/core/features/users/types';
 import { useManagedUsers } from '@task/core/features/users/hooks/useManagedUsers';
 import {
+  JOB_TITLES,
   canChangeRoles,
   creatableRoles,
   filterUsers,
   isValidTemporaryPassword,
+  jobTitleLabel,
   roleLabel,
   userFullName,
 } from '@task/core/features/users/management';
@@ -37,6 +39,7 @@ const AMBER = '#d98a1c';
 type SheetState =
   | { mode: 'actions'; user: ManagedUser }
   | { mode: 'reset'; user: ManagedUser }
+  | { mode: 'position'; user: ManagedUser }
   | { mode: 'create' }
   | null;
 
@@ -51,7 +54,7 @@ export default function UsersScreen() {
   const currentRole = currentUser?.role ?? UserRole.Member;
   const allowed = canManageUsers(currentRole);
 
-  const { users, isLoading, error, busy, reload, setStatus, updateRole, resetPassword, createUser } =
+  const { users, isLoading, error, busy, reload, setStatus, updateRole, updateJobTitle, resetPassword, createUser } =
     useManagedUsers(allowed);
 
   const [search, setSearch] = useState('');
@@ -63,6 +66,7 @@ export default function UsersScreen() {
   const [lastName, setLastName] = useState('');
   const [email, setEmail] = useState('');
   const [newRole, setNewRole] = useState<UserRole>(UserRole.Member);
+  const [newJobTitle, setNewJobTitle] = useState<JobTitle>(JobTitle.None);
 
   const filtered = useMemo(() => filterUsers(users, search), [users, search]);
   const roles = creatableRoles(currentRole);
@@ -85,6 +89,7 @@ export default function UsersScreen() {
     setEmail('');
     setTempPassword('');
     setNewRole(UserRole.Member);
+    setNewJobTitle(JobTitle.None);
     setSheet({ mode: 'create' });
   };
 
@@ -222,6 +227,9 @@ export default function UsersScreen() {
                   </Text>
                   <View style={styles.chips}>
                     <Chip text={roleLabel(user.role, t)} color={theme.accent} />
+                    {user.jobTitle ? (
+                      <Chip text={jobTitleLabel(user.jobTitle, t)} color={theme.textSecondary} />
+                    ) : null}
                     <Chip
                       text={user.isActive ? t.statusActive : t.statusInactive}
                       color={user.isActive ? GREEN : theme.danger}
@@ -243,9 +251,11 @@ export default function UsersScreen() {
             ? t.addUser
             : sheet?.mode === 'reset'
               ? t.resetPasswordTitle.replace('{name}', userFullName(sheet.user))
-              : sheet
-                ? userFullName(sheet.user)
-                : ''
+              : sheet?.mode === 'position'
+                ? `${t.changePosition} · ${userFullName(sheet.user)}`
+                : sheet
+                  ? userFullName(sheet.user)
+                  : ''
         }
         onClose={close}
       >
@@ -258,6 +268,7 @@ export default function UsersScreen() {
                 <SheetOption label={t.makeAdmin} onPress={() => confirmRole(sheet.user, UserRole.Admin)} />
               )
             ) : null}
+            <SheetOption label={t.changePosition} onPress={() => setSheet({ mode: 'position', user: sheet.user })} />
             <SheetOption label={t.resetPassword} onPress={() => openReset(sheet.user)} />
             {sheet.user.isActive ? (
               <SheetOption label={t.deactivate} color={theme.danger} onPress={() => confirmDeactivate(sheet.user)} />
@@ -268,6 +279,19 @@ export default function UsersScreen() {
                 onPress={() => attempt(() => setStatus(sheet.user, true))}
               />
             )}
+          </View>
+        ) : null}
+
+        {sheet?.mode === 'position' ? (
+          <View style={styles.sheetBody}>
+            {JOB_TITLES.map((jt) => (
+              <SheetOption
+                key={jt}
+                label={jobTitleLabel(jt, t)}
+                selected={(sheet.user.jobTitle ?? JobTitle.None) === jt}
+                onPress={() => attempt(() => updateJobTitle(sheet.user, jt))}
+              />
+            ))}
           </View>
         ) : null}
 
@@ -322,6 +346,16 @@ export default function UsersScreen() {
               </Text>
             )}
             <View style={{ height: 12 }} />
+            <Text style={[styles.label, { color: theme.textSecondary }]}>{t.jobTitleColumn}</Text>
+            {JOB_TITLES.map((jt) => (
+              <SheetOption
+                key={jt}
+                label={jobTitleLabel(jt, t)}
+                selected={newJobTitle === jt}
+                onPress={() => setNewJobTitle(jt)}
+              />
+            ))}
+            <View style={{ height: 12 }} />
             <PrimaryButton
               label={t.create}
               busy={busy}
@@ -334,6 +368,7 @@ export default function UsersScreen() {
                     email: email.trim(),
                     password: tempPassword,
                     role: roles.includes(newRole) ? newRole : UserRole.Member,
+                    jobTitle: newJobTitle,
                   }),
                 )
               }

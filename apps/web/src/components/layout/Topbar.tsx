@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { AnimatePresence, motion } from 'motion/react';
-import { BellRing, Camera, ChevronRight, LogOut, Menu, Palette } from 'lucide-react';
+import { BellRing, Camera, ChevronRight, KeyRound, LogOut, Menu, Palette } from 'lucide-react';
 import { ThemeModal } from '@/features/theme/components/ThemeModal';
 import { useAuthStore } from '@task/core/features/auth/store/useAuthStore';
 import { useI18n } from '@/contexts/I18nContext';
@@ -14,6 +14,7 @@ import { NotificationSettingsModal } from '@/features/users/components/Notificat
 import { TaskSearch } from '@/features/tasks/components/TaskSearch';
 import { UserAvatar } from '@/components/ui/UserAvatar';
 import { ProfilePictureModal } from '@/features/users/components/ProfilePictureModal';
+import { ChangePasswordModal } from '@/features/users/components/ChangePasswordModal';
 import { useMobileNav } from './mobileNav';
 
 // No Tailwind preflight here, so reset the browser's default button border/background/font.
@@ -35,6 +36,7 @@ export const Topbar = () => {
   const [menuOpen, setMenuOpen] = useState(false);
   const [themeOpen, setThemeOpen] = useState(false);
   const [pictureOpen, setPictureOpen] = useState(false);
+  const [passwordOpen, setPasswordOpen] = useState(false);
   const [notifSettingsOpen, setNotifSettingsOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
@@ -134,6 +136,7 @@ export const Topbar = () => {
                 <div className="mt-2 flex flex-col gap-0.5">
                   {[
                     { icon: Camera, label: t.profilePicture, open: () => setPictureOpen(true) },
+                    { icon: KeyRound, label: t.changePasswordTitle, open: () => setPasswordOpen(true) },
                     { icon: Palette, label: t.theme, open: () => setThemeOpen(true) },
                     { icon: BellRing, label: t.notificationSettings, open: () => setNotifSettingsOpen(true) },
                   ].map(({ icon: Icon, label, open }) => (
@@ -177,6 +180,7 @@ export const Topbar = () => {
 
       {themeOpen && <ThemeModal onClose={() => setThemeOpen(false)} />}
       {pictureOpen && <ProfilePictureModal onClose={() => setPictureOpen(false)} />}
+      {passwordOpen && <ChangePasswordModal onClose={() => setPasswordOpen(false)} />}
       {notifSettingsOpen && <NotificationSettingsModal onClose={() => setNotifSettingsOpen(false)} />}
     </header>
   );

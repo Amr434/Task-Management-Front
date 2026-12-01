@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { registerUser } from '../../auth/api';
-import { RegisterUserRequest, UserRole } from '../../auth/types';
+import { JobTitle, RegisterUserRequest, UserRole } from '../../auth/types';
 import { usersApi } from '../api';
 import { ManagedUser } from '../types';
 
@@ -61,6 +61,11 @@ export function useManagedUsers(enabled: boolean) {
     [run],
   );
 
+  const updateJobTitle = useCallback(
+    (user: ManagedUser, jobTitle: JobTitle) => run(() => usersApi.updateJobTitle(user.id, jobTitle)),
+    [run],
+  );
+
   const resetPassword = useCallback(
     (user: ManagedUser, newPassword: string) => run(() => usersApi.resetPassword(user.id, newPassword)),
     [run],
@@ -79,5 +84,5 @@ export function useManagedUsers(enabled: boolean) {
     [reload],
   );
 
-  return { users, isLoading, error, busy, reload, setStatus, updateRole, resetPassword, createUser };
+  return { users, isLoading, error, busy, reload, setStatus, updateRole, updateJobTitle, resetPassword, createUser };
 }

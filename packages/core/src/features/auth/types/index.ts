@@ -6,6 +6,15 @@ export enum UserRole {
   SuperAdmin = 2,
 }
 
+// Mirrors the backend's JobTitle enum (serialized as numbers). A person's
+// position: a display label only, it grants no permissions.
+export enum JobTitle {
+  None = 0,
+  Pmo = 1,
+  ProjectManager = 2,
+  SoftwareDevelopmentLead = 3,
+}
+
 // Who may open the user-management screen. The backend enforces the real
 // rules; this only decides what the UI shows.
 export const canManageUsers = (role: UserRole | undefined | null): boolean =>
@@ -21,6 +30,7 @@ export interface AuthUser {
   lastName: string;
   email: string;
   role: UserRole;
+  jobTitle?: JobTitle;
   // Relative to the API base URL (null = no picture). Build the full URL with avatarSrc().
   avatarUrl?: string | null;
 }
@@ -44,10 +54,22 @@ export interface ChangePasswordRequest {
   newPassword: string;
 }
 
+export interface ChangePasswordWithCodeRequest {
+  code: string;
+  newPassword: string;
+}
+
+export interface PasswordChangeCodeSent {
+  email: string;
+  expiresInMinutes: number;
+  resendAfterSeconds: number;
+}
+
 export interface RegisterUserRequest {
   firstName: string;
   lastName: string;
   email: string;
   password: string;
   role: UserRole;
+  jobTitle?: JobTitle;
 }

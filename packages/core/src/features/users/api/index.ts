@@ -1,5 +1,5 @@
 import apiClient from '../../../services/apiClient';
-import { AuthUser, UserRole } from '../../auth/types';
+import { AuthUser, JobTitle, UserRole } from '../../auth/types';
 import { ManagedUser } from '../types';
 import type { UploadFile } from '../../attachments/api';
 
@@ -32,6 +32,11 @@ export const usersApi = {
   // Super Admin only. role must be Member or Admin.
   updateRole: async (id: number, role: UserRole): Promise<ManagedUser> => {
     return apiClient.put<{ role: UserRole }, ManagedUser>(`/Users/${id}/role`, { role });
+  },
+
+  // Position label only; anyone who can manage the user can change it.
+  updateJobTitle: async (id: number, jobTitle: JobTitle): Promise<ManagedUser> => {
+    return apiClient.put<{ jobTitle: JobTitle }, ManagedUser>(`/Users/${id}/job-title`, { jobTitle });
   },
 
   setStatus: async (id: number, isActive: boolean): Promise<ManagedUser> => {
