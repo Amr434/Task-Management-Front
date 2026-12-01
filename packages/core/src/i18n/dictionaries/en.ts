@@ -315,6 +315,7 @@ export const en = {
   jobTitleProjectManager: 'Project Manager',
   jobTitleSoftwareDevelopmentLead: 'Software Development Lead',
   jobTitleSoftwareDeveloper: 'Software Developer',
+  jobTitleAiDeveloper: 'AI Developer',
   changePosition: 'Change position',
   statusActive: 'Active',
   statusInactive: 'Inactive',

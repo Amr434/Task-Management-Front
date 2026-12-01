@@ -317,6 +317,7 @@ export const ar: Dictionary = {
   jobTitleProjectManager: 'مدير المشروع',
   jobTitleSoftwareDevelopmentLead: 'قائد تطوير البرمجيات',
   jobTitleSoftwareDeveloper: 'مطور برمجيات',
+  jobTitleAiDeveloper: 'مطور ذكاء اصطناعي',
   changePosition: 'تغيير المنصب',
   statusActive: 'نشط',
   statusInactive: 'غير نشط',
