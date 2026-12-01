@@ -1551,6 +1551,69 @@ body {
   background: var(--bg-hover);
 }
 
+/* Project picker in the "create task" modal: large and obvious, since a task
+   can't be created without a project. Dashed accent while nothing is chosen. */
+.task-location-selectors .tm-menu-wrap {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.location-btn.project-selector {
+  gap: 8px;
+  min-height: 38px;
+  padding: 8px 14px;
+  border-width: 1.5px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.location-btn.project-selector.empty {
+  border-style: dashed;
+  border-color: var(--accent-color);
+  background: var(--accent-muted);
+  color: var(--accent-text);
+}
+
+.location-btn.project-selector.empty:hover {
+  background: var(--accent-muted-strong);
+}
+
+.location-btn.project-selector.chosen {
+  border-color: var(--accent-border, var(--border-color));
+  background: var(--bg-hover);
+}
+
+.project-selector-dot {
+  width: 10px;
+  height: 10px;
+  flex-shrink: 0;
+  border-radius: 3px;
+}
+
+.project-selector-space {
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.project-selector-name {
+  max-width: 320px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.project-selector-chevron {
+  opacity: 0.7;
+}
+
+.project-selector-hint {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
 .task-name-input-wrapper {
   padding: 24px 32px 16px 32px;
 }

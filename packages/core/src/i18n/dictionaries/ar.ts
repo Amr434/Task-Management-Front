@@ -208,6 +208,7 @@ export const ar: Dictionary = {
   taskTab: 'مهمة',
   close: 'إغلاق',
   selectProject: 'اختر مشروعًا',
+  selectProjectHint: 'مطلوب: اختر المكان الذي ستُضاف إليه المهمة',
   taskName: 'اسم المهمة',
   addDescriptionShort: 'أضف وصفًا',
   assignedCount: '{n} مسند',

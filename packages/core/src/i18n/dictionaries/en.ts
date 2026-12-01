@@ -206,6 +206,7 @@ export const en = {
   taskTab: 'Task',
   close: 'Close',
   selectProject: 'Select Project',
+  selectProjectHint: 'Required: choose where this task goes',
   taskName: 'Task Name',
   addDescriptionShort: 'Add description',
   assignedCount: '{n} assigned',

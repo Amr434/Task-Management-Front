@@ -89,6 +89,10 @@ export const CreateTaskModal: React.FC<CreateTaskModalProps> = ({ onClose, proje
     allProjects.find((p) => p.id === selectedProjectId) ??
     projects.find((p) => p.id === selectedProjectId) ??
     null;
+  // The space the chosen project lives in, shown as "Space / Project".
+  const selectedSpace = selectedProject
+    ? groups.find((g) => g.projects.some((p) => p.id === selectedProject.id))?.space ?? null
+    : null;
 
   const toggle = (menu: Menu) => setOpenMenu((cur) => (cur === menu ? null : menu));
 
@@ -151,11 +155,31 @@ export const CreateTaskModal: React.FC<CreateTaskModalProps> = ({ onClose, proje
         {/* Project / space picker */}
         <div className="task-location-selectors">
           <div className="tm-menu-wrap" style={{ position: 'relative' }}>
-            <button className="location-btn project-selector" onClick={() => toggle('project')}>
-              <LayoutGrid size={14} className="text-secondary" />
-              <span>{selectedProject ? selectedProject.name : t.selectProject}</span>
-              <ChevronDown size={14} className="text-secondary" />
+            <button
+              className={`location-btn project-selector ${selectedProject ? 'chosen' : 'empty'}`}
+              onClick={() => toggle('project')}
+              aria-haspopup="listbox"
+              aria-expanded={openMenu === 'project'}
+            >
+              {selectedProject ? (
+                <>
+                  <span
+                    className="project-selector-dot"
+                    style={{ background: selectedSpace?.color || 'var(--accent-color)' }}
+                    aria-hidden
+                  />
+                  {selectedSpace && <span className="project-selector-space">{selectedSpace.name} /</span>}
+                  <span className="project-selector-name">{selectedProject.name}</span>
+                </>
+              ) : (
+                <>
+                  <LayoutGrid size={16} />
+                  <span className="project-selector-name">{t.selectProject}</span>
+                </>
+              )}
+              <ChevronDown size={16} className="project-selector-chevron" />
             </button>
+            {!selectedProject && <span className="project-selector-hint">{t.selectProjectHint}</span>}
 
             {openMenu === 'project' && (
               <div className="custom-dropdown-menu">
