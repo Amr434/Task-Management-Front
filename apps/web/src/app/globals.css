@@ -6994,3 +6994,46 @@ body {
   opacity: 0.5;
   cursor: default;
 }
+
+/* ---- Touch screens and phones: typing in forms and pop-up windows ---- */
+
+/* iPhone/iPad Safari zooms the page in when a text box under 16px gets focus,
+   which cuts off the window being typed in. 16px stops that zoom. */
+@media (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
+  textarea,
+  select,
+  [contenteditable="true"] {
+    font-size: 16px !important;
+  }
+}
+
+/* Phones: windows start near the top instead of the middle, so the keyboard
+   doesn't push them off screen, and the backdrop scrolls if a window is taller
+   than the space left above the keyboard. The window itself doesn't clip, so
+   dropdown menus inside it still show in full. */
+@media (max-width: 767.98px) {
+  .modal-backdrop {
+    height: 100dvh;
+    align-items: flex-start;
+    padding: 12px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .modal-content,
+  .task-modal-content {
+    width: 100%;
+    max-width: 100%;
+    margin: 0 auto;
+  }
+
+  .modal-content {
+    padding: 18px;
+  }
+
+  .task-modal-content {
+    max-height: none;
+  }
+}
