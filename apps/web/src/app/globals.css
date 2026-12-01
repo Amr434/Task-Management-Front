@@ -336,7 +336,8 @@ body {
   justify-content: center;
   border-radius: 6px;
   color: var(--text-primary);
-  background-color: rgba(255, 255, 255, 0.1);
+  /* Theme colour, so it shows in light mode too (a white tint didn't). */
+  background-color: var(--bg-hover);
 }
 
 .space-icon-toggle .hover-chevron svg {

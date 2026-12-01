@@ -302,7 +302,7 @@ export const Sidebar = () => {
           <div className="project-group" style={{ marginTop: '4px' }}>
             <div className="nav-item project-item" onClick={() => setMyTasksExpanded(!myTasksExpanded)}>
               <span className="space-icon-toggle">
-                <User size={16} className="text-secondary" />
+                <User size={16} className="space-nav-icon text-secondary" />
                 <span className="hover-chevron">
                   {myTasksExpanded ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
                 </span>
