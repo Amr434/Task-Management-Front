@@ -31,7 +31,8 @@ import { Icon, type IconName } from '@/components/icon';
 import { InviteSheet, type InviteTarget } from '@/components/invite-sheet';
 import { useTheme } from '@/theme';
 
-const SPACE_COLORS = ['#7b68ee', '#2684ff', '#00c875', '#ffb800', '#e2445c', '#00b4d8', '#ff7b72', '#12a594'];
+// New spaces get this colour (the same default as the web); it isn't chosen in the form.
+const DEFAULT_SPACE_COLOR = '#7b68ee';
 
 /** Shown in the header until the user picks a specific space. */
 const WORKSPACE = { name: 'CiSS Egypt' };
@@ -71,7 +72,6 @@ export default function HomeScreen() {
   const [creating, setCreating] = useState(false);
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
-  const [color, setColor] = useState(SPACE_COLORS[0]);
   const [busy, setBusy] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
 
@@ -143,7 +143,7 @@ export default function HomeScreen() {
     setFormError(null);
     setBusy(true);
     try {
-      const created = await createSpace({ name: trimmed, description: description.trim() || undefined, color });
+      const created = await createSpace({ name: trimmed, description: description.trim() || undefined, color: DEFAULT_SPACE_COLOR });
       setSpaces((prev) => [...prev, created]);
       setCreating(false);
       setName('');
@@ -486,17 +486,6 @@ export default function HomeScreen() {
           placeholder="What is this space for?"
           multiline
         />
-        <Text style={[styles.pickerLabel, { color: theme.textSecondary }]}>Colour</Text>
-        <View style={styles.swatches}>
-          {SPACE_COLORS.map((c) => (
-            <Pressable
-              key={c}
-              onPress={() => setColor(c)}
-              accessibilityLabel={`Colour ${c}`}
-              style={[styles.swatch, { backgroundColor: c, borderColor: color === c ? theme.textPrimary : 'transparent' }]}
-            />
-          ))}
-        </View>
         {formError ? <Chip text={formError} color={theme.danger} /> : null}
         <View style={{ marginTop: 16 }}>
           <PrimaryButton label="Create Space" onPress={submit} disabled={!name.trim()} busy={busy} />
@@ -602,7 +591,4 @@ const styles = StyleSheet.create({
   switchText: { flex: 1, gap: 2 },
   switchName: { fontSize: 15, fontWeight: '700' },
   switchSub: { fontSize: 12 },
-  pickerLabel: { fontSize: 13, fontWeight: '600', marginBottom: 8 },
-  swatches: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
-  swatch: { width: 32, height: 32, borderRadius: 16, borderWidth: 2 },
 });

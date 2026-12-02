@@ -501,13 +501,6 @@ body {
   border-color: var(--accent-text);
 }
 
-.color-picker {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 4px;
-}
-
 .color-option {
   width: 24px;
   height: 24px;
@@ -2863,43 +2856,6 @@ body {
 
 .space-nav-icon {
   margin-right: 8px;
-}
-
-/* ---- Emoji icon picker (create-space modal) ---- */
-.space-preview-row {
-  display: flex;
-  align-items: flex-end;
-  gap: 12px;
-  margin-bottom: 16px;
-}
-
-.icon-picker {
-  display: grid;
-  grid-template-columns: repeat(8, 1fr);
-  gap: 6px;
-  margin-top: 4px;
-}
-
-.icon-option {
-  aspect-ratio: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 18px;
-  background: var(--bg-hover);
-  border: 1px solid transparent;
-  border-radius: 6px;
-  cursor: pointer;
-  transition: border-color 0.15s, transform 0.15s;
-}
-
-.icon-option:hover {
-  transform: scale(1.08);
-}
-
-.icon-option.selected {
-  border-color: var(--accent-text);
-  background: var(--accent-muted-strong);
 }
 
 .modal-context-line {
