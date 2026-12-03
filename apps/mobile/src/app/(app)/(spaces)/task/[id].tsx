@@ -57,6 +57,7 @@ export default function TaskScreen() {
   const { id, projectId } = useLocalSearchParams<{ id: string; projectId?: string }>();
   const taskId = Number(id);
   const currentUserId = useAuthStore((s) => s.user?.id);
+  const currentRole = useAuthStore((s) => s.user?.role);
 
   const [task, setTask] = useState<TaskItem | null>(null);
   const [subtasks, setSubtasks] = useState<TaskItem[]>([]);
@@ -386,7 +387,7 @@ export default function TaskScreen() {
                   {sub.title}
                 </Text>
               </Pressable>
-              {canDeleteTask(sub, currentUserId) && (
+              {canDeleteTask(sub, currentUserId, currentRole) && (
                 <Pressable hitSlop={10} onPress={() => removeSubtask(sub)} accessibilityLabel="Delete subtask">
                   <Icon name="trash" size={17} color={theme.textFaint} />
                 </Pressable>
@@ -418,7 +419,7 @@ export default function TaskScreen() {
       <TaskComments taskId={taskId} projectId={task.projectId} onChange={bumpHistory} />
       <TaskHistory taskId={task.id} version={historyVersion} />
 
-      {canDeleteTask(task, currentUserId) && (
+      {canDeleteTask(task, currentUserId, currentRole) && (
         <Pressable onPress={confirmDelete} style={({ pressed }) => [styles.delete, { opacity: pressed ? 0.6 : 1 }]}>
           <Text style={{ color: theme.danger, fontWeight: '600' }}>Delete task</Text>
         </Pressable>

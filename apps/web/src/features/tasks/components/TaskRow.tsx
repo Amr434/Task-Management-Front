@@ -37,7 +37,7 @@ export const TaskRow: React.FC<TaskRowProps> = ({ task, childrenByParent, depth 
   const { selectedTaskIds, toggleTaskSelection } = useTaskSelection();
   const { t } = useI18n();
   const isSelected = selectedTaskIds.includes(task.id);
-  const canDelete = useAuthStore((s) => canDeleteTask(task, s.user?.id));
+  const canDelete = useAuthStore((s) => canDeleteTask(task, s.user?.id, s.user?.role));
 
   const [openField, setOpenField] = useState<RowField>(null);
   const [renaming, setRenaming] = useState(false);

@@ -22,6 +22,7 @@ export const SelectionBar: React.FC<SelectionBarProps> = ({ allTasks = [] }) => 
   const [openMenu, setOpenMenu] = useState<MenuType>(null);
   const [loading, setLoading] = useState(false);
   const currentUserId = useAuthStore((s) => s.user?.id);
+  const currentRole = useAuthStore((s) => s.user?.role);
   const barRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -39,7 +40,7 @@ export const SelectionBar: React.FC<SelectionBarProps> = ({ allTasks = [] }) => 
   if (selectedTaskIds.length === 0) return null;
 
   const selectedTasks = allTasks.filter(t => selectedTaskIds.includes(t.id));
-  const canDeleteAll = selectedTasks.length > 0 && selectedTasks.every(t => canDeleteTask(t, currentUserId));
+  const canDeleteAll = selectedTasks.length > 0 && selectedTasks.every(t => canDeleteTask(t, currentUserId, currentRole));
   const commonStatus =selectedTasks.length > 0 && selectedTasks.every(t => t.status === selectedTasks[0].status) ? selectedTasks[0].status : null;
 
   const handleBulkUpdate = async (patch: Partial<TaskItem>) => {

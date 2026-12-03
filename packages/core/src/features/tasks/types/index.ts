@@ -1,3 +1,5 @@
+import { UserRole } from '../../auth/types';
+
 export interface Tag {
   id: number;
   name: string;
@@ -147,6 +149,10 @@ export interface TaskItem {
   spaceName?: string;
 }
 
-// Only the task's creator may delete it; the API rejects anyone else.
-export const canDeleteTask = (task: Pick<TaskItem, 'createdById'>, userId: number | undefined): boolean =>
-  userId != null && task.createdById === userId;
+// The task's creator may delete it, and so may the Super Admin (who can manage
+// everything). The API enforces the same rule.
+export const canDeleteTask = (
+  task: Pick<TaskItem, 'createdById'>,
+  userId: number | undefined,
+  role?: UserRole | null,
+): boolean => role === UserRole.SuperAdmin || (userId != null && task.createdById === userId);
