@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Plus } from 'lucide-react';
 import { getSpaces } from '@task/core/features/spaces/api';
+import { useInvitationStore } from '@task/core/features/invitations/store/useInvitationStore';
 import { Space } from '@task/core/features/spaces/types';
 import { useI18n } from '@/contexts/I18nContext';
 import { CreateSpaceModal } from './CreateSpaceModal';
@@ -27,6 +28,8 @@ export const SpaceList = () => {
   const handleCreateSpace = (newSpace: Space) => {
     setSpaces((prev) => [...prev, newSpace]);
     setIsModalOpen(false);
+    // The sidebar keeps its own list; tell it to reload so the new space shows there too.
+    useInvitationStore.getState().bumpSidebar();
   };
 
   if (loading) return <div className="space-loading">{t.loadingSpaces}</div>;
