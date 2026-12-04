@@ -36,6 +36,7 @@ export const JOB_TITLES: JobTitle[] = [
   JobTitle.SoftwareDevelopmentLead,
   JobTitle.SoftwareDeveloper,
   JobTitle.AiDeveloper,
+  JobTitle.OdooImplementor,
 ];
 
 export interface JobTitleLabels {
@@ -45,6 +46,7 @@ export interface JobTitleLabels {
   jobTitleSoftwareDevelopmentLead: string;
   jobTitleSoftwareDeveloper: string;
   jobTitleAiDeveloper: string;
+  jobTitleOdooImplementor: string;
 }
 
 export const jobTitleLabel = (jobTitle: JobTitle | undefined | null, t: JobTitleLabels): string => {
@@ -59,6 +61,8 @@ export const jobTitleLabel = (jobTitle: JobTitle | undefined | null, t: JobTitle
       return t.jobTitleSoftwareDeveloper;
     case JobTitle.AiDeveloper:
       return t.jobTitleAiDeveloper;
+    case JobTitle.OdooImplementor:
+      return t.jobTitleOdooImplementor;
     default:
       return t.jobTitleNone;
   }

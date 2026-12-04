@@ -316,6 +316,7 @@ export const en = {
   jobTitleSoftwareDevelopmentLead: 'Software Development Lead',
   jobTitleSoftwareDeveloper: 'Software Developer',
   jobTitleAiDeveloper: 'AI Developer',
+  jobTitleOdooImplementor: 'Odoo Implementor',
   changePosition: 'Change position',
   statusActive: 'Active',
   statusInactive: 'Inactive',

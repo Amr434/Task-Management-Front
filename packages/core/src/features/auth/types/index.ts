@@ -15,6 +15,7 @@ export enum JobTitle {
   SoftwareDevelopmentLead = 3,
   SoftwareDeveloper = 4,
   AiDeveloper = 5,
+  OdooImplementor = 6,
 }
 
 // Who may open the user-management screen. The backend enforces the real
