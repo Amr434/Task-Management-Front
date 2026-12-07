@@ -194,6 +194,7 @@ export const ar: Dictionary = {
 
   searchPeople: 'ابحث عن أشخاص...',
   noPeopleFound: 'لا يوجد أشخاص',
+  selectProjectForPeople: 'اختر مشروعًا أولًا لعرض أعضائه',
   searchOrAddTags: 'ابحث أو أضف وسومًا...',
   creating: 'جارٍ الإنشاء…',
   createTagBtn: 'إنشاء "{name}"',

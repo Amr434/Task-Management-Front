@@ -232,7 +232,9 @@ export const AssigneeMenu: React.FC<{
       <div className="dd-section-title">People</div>
 
       {loading && <div className="dd-empty">Loading…</div>}
-      {!loading && matches.length === 0 && <div className="dd-empty">{t.noPeopleFound}</div>}
+      {!loading && matches.length === 0 && (
+        <div className="dd-empty">{projectId == null ? t.selectProjectForPeople : t.noPeopleFound}</div>
+      )}
 
       {!loading && matches.map((u) => {
         const isSel = selectedIds.has(u.id);

@@ -192,6 +192,7 @@ export const en = {
 
   searchPeople: 'Search people...',
   noPeopleFound: 'No people found',
+  selectProjectForPeople: 'Select a project first to see its members',
   searchOrAddTags: 'Search or add tags...',
   creating: 'Creating…',
   createTagBtn: 'Create "{name}"',
