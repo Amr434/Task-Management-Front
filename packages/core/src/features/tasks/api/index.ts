@@ -16,8 +16,10 @@ export const updateChecklistItem = async (
 ): Promise<ChecklistItem> =>
   apiClient.put<typeof patch, ChecklistItem>(`/Tasks/${taskId}/checklist/${itemId}`, patch);
 
-export const deleteChecklistItem = async (taskId: number, itemId: number): Promise<void> =>
-  apiClient.delete(`/Tasks/${taskId}/checklist/${itemId}`);
+// The server answers `true`; swallow it so callers never mistake it for a list.
+export const deleteChecklistItem = async (taskId: number, itemId: number): Promise<void> => {
+  await apiClient.delete(`/Tasks/${taskId}/checklist/${itemId}`);
+};
 
 // itemIds: every item of the task, in the new order.
 export const reorderChecklist = async (taskId: number, itemIds: number[]): Promise<ChecklistItem[]> =>

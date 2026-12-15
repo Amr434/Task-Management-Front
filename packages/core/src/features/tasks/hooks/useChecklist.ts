@@ -62,7 +62,9 @@ export function useChecklist(
       const previous = itemsRef.current;
       setItems(next);
       try {
-        const fromServer = await save();
+        const result = await save();
+        // Only a list replaces the optimistic one; anything else means "saved as is".
+        const fromServer = Array.isArray(result) ? result : null;
         const final = fromServer ?? next;
         if (fromServer) setItems(fromServer);
         optionsRef.current.onSaved?.(checklistProgress(final));
