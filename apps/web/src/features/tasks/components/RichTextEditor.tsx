@@ -40,6 +40,8 @@ export function RichTextEditor({
   onBlur,
   placeholder = '',
   minHeight = 120,
+  maxHeight,
+  surface = 'main',
   autoFocus = false,
 }: {
   value: string;
@@ -48,6 +50,10 @@ export function RichTextEditor({
   onBlur?: () => void;
   placeholder?: string;
   minHeight?: number;
+  /** Cap the frame's height; longer text scrolls inside it under a pinned toolbar. */
+  maxHeight?: number;
+  /** The background the editor sits on, so a pinned toolbar matches it. */
+  surface?: 'main' | 'sidebar';
   autoFocus?: boolean;
 }) {
   const frameRef = useRef<HTMLIFrameElement>(null);
@@ -79,7 +85,7 @@ export function RichTextEditor({
     const p = resolveThemePalette(mode, color);
     if (!p) return null;
     return buildEditorHtml({
-      background: p.bgMain,
+      background: surface === 'sidebar' ? p.bgSidebar : p.bgMain,
       text: p.textPrimary,
       secondary: p.textSecondary,
       // There is no faint tone on web; secondary is already what placeholders
@@ -91,8 +97,9 @@ export function RichTextEditor({
       fill: false,
       placeholder,
       minHeight,
+      stickyToolbar: maxHeight !== undefined,
     });
-  }, [mode, color, placeholder, minHeight]);
+  }, [mode, color, placeholder, minHeight, maxHeight, surface]);
 
   // A rebuilt document is a fresh page; it has to announce itself again before
   // anything may be pushed into it.
@@ -155,7 +162,9 @@ export function RichTextEditor({
     win.addEventListener('blur', () => onBlurRef.current?.());
   };
 
-  if (!html) return <div className="rte-frame" style={{ height }} />;
+  const frameHeight = maxHeight !== undefined ? Math.min(height, maxHeight) : height;
+
+  if (!html) return <div className="rte-frame" style={{ height: frameHeight }} />;
 
   return (
     <iframe
@@ -164,7 +173,7 @@ export function RichTextEditor({
       title={placeholder || 'Description'}
       srcDoc={html}
       onLoad={attachBlur}
-      style={{ height }}
+      style={{ height: frameHeight }}
     />
   );
 }

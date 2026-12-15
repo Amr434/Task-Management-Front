@@ -7016,3 +7016,27 @@ body {
     max-height: none;
   }
 }
+
+/* A long description scrolls inside the create-task modal instead of spilling out
+   of it. The modal is a height-capped flex column with visible overflow (so its
+   menus can escape it): every section keeps its natural size, and only the
+   description area gives up height and scrolls, so the toolbar and the Create
+   button always stay inside the modal. */
+.task-modal-content > * {
+  flex-shrink: 0;
+}
+
+.task-modal-content > .task-desc-input-wrapper {
+  flex: 0 1 auto;
+  min-height: 140px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* The editor shrinks with its area and scrolls inside itself, under its pinned
+   toolbar, so there is never a second scrollbar around it. */
+.task-desc-input-wrapper .rte-frame {
+  flex: 0 1 auto;
+  min-height: 0;
+}

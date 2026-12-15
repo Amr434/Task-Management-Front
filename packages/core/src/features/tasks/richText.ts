@@ -32,6 +32,8 @@ export interface EditorPageOptions {
   accentMuted: string;
   placeholder: string;
   minHeight: number;
+  /** Pin the toolbar to the top when the page scrolls inside a capped-height host. */
+  stickyToolbar?: boolean;
 }
 
 const escapeAttr = (s: string) =>
@@ -58,7 +60,7 @@ export function buildEditorHtml(o: EditorPageOptions) {
     -webkit-text-size-adjust: 100%;
   }
   #toolbar {
-    ${o.fill ? `position: sticky; top: 0; z-index: 2; background: ${o.background};` : ''}
+    ${o.fill || o.stickyToolbar ? `position: sticky; top: 0; z-index: 2; background: ${o.background};` : ''}
     display: flex;
     align-items: center;
     justify-content: space-between;

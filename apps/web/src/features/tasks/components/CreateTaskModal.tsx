@@ -249,6 +249,8 @@ export const CreateTaskModal: React.FC<CreateTaskModalProps> = ({ onClose, proje
           <RichTextEditor
             placeholder={t.addDescriptionShort}
             minHeight={80}
+            maxHeight={320}
+            surface="sidebar"
             value={description}
             onChange={setDescription}
           />
