@@ -10,6 +10,8 @@ import { assignUserToTask, removeUserFromTask } from '@task/core/features/tasks/
 import { useSpaceStore } from '@task/core/store/useSpaceStore';
 import { useFilteredTasks } from '@task/core/features/tasks/hooks/useFilteredTasks';
 import { ChecklistBadge } from './ChecklistBadge';
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
+import { toast, errorMessage } from '@/components/ui/Toast';
 
 export interface TaskPatch {
   priority?: number;
@@ -280,6 +282,8 @@ export const BoardView: React.FC<BoardViewProps> = ({ tasks, projectId, projectN
   const [menuStatus, setMenuStatus] = useState<TaskStatus | null>(null);
   const [renamingStatus, setRenamingStatus] = useState<TaskStatus | null>(null);
   const [addingStatus, setAddingStatus] = useState(false);
+  const [statusToDelete, setStatusToDelete] = useState<ProjectStatus | null>(null);
+  const [deletingStatus, setDeletingStatus] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const filteredTasks = useFilteredTasks(tasks);
 
@@ -311,15 +315,27 @@ export const BoardView: React.FC<BoardViewProps> = ({ tasks, projectId, projectN
     setRenamingStatus(null);
   };
 
-  const deleteStatus = async (status: ProjectStatus) => {
+  const deleteStatus = (status: ProjectStatus) => {
     setMenuStatus(null);
-    const count = tasks.filter((t) => t.status === status.id).length;
-    const msg = count > 0
-      ? `Delete status "${status.name}"? Its ${count} task(s) will move to TO DO.`
-      : `Delete status "${status.name}"?`;
-    if (!window.confirm(msg)) return;
-    await onSaveStatuses?.(customStatuses.filter((c) => c.id !== status.id));
+    setStatusToDelete(status);
   };
+
+  const confirmDeleteStatus = async () => {
+    if (!statusToDelete) return;
+    setDeletingStatus(true);
+    try {
+      await onSaveStatuses?.(customStatuses.filter((c) => c.id !== statusToDelete.id));
+      setStatusToDelete(null);
+    } catch (err) {
+      toast.error(errorMessage(err, 'Could not delete the status. Please try again.'));
+    } finally {
+      setDeletingStatus(false);
+    }
+  };
+
+  const tasksInDeletedStatus = statusToDelete
+    ? tasks.filter((t) => t.status === statusToDelete.id).length
+    : 0;
 
   return (
     <div className="board-view">
@@ -445,6 +461,22 @@ export const BoardView: React.FC<BoardViewProps> = ({ tasks, projectId, projectN
             </button>
           )}
         </div>
+      )}
+
+      {statusToDelete && (
+        <ConfirmDialog
+          danger
+          title="Delete status"
+          message={
+            tasksInDeletedStatus > 0
+              ? `Delete "${statusToDelete.name}"? Its ${tasksInDeletedStatus} task${tasksInDeletedStatus === 1 ? '' : 's'} will move to TO DO.`
+              : `Delete "${statusToDelete.name}"? This cannot be undone.`
+          }
+          confirmLabel="Delete"
+          loading={deletingStatus}
+          onConfirm={() => void confirmDeleteStatus()}
+          onClose={() => { if (!deletingStatus) setStatusToDelete(null); }}
+        />
       )}
     </div>
   );

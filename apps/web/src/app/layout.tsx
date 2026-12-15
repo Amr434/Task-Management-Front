@@ -5,6 +5,7 @@ import { AppShell } from "@/components/layout/AppShell";
 import { ThemeProvider } from "@/features/theme/components/ThemeProvider";
 import { I18nProvider } from "@/contexts/I18nContext";
 import { TaskSelectionProvider } from "@/contexts/TaskSelectionContext";
+import { Toaster } from "@/components/ui/Toast";
 
 export const metadata: Metadata = {
   title: "Click up CISS",
@@ -38,6 +39,7 @@ export default function RootLayout({
                 {children}
               </AppShell>
             </TaskSelectionProvider>
+            <Toaster />
           </I18nProvider>
         </ThemeProvider>
       </body>

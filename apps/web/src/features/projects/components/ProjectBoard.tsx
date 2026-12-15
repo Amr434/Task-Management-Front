@@ -15,6 +15,7 @@ import { InviteMemberModal } from '@/features/invitations/components/InviteMembe
 import { InvitationTargetType } from '@task/core/features/invitations/types';
 import { useI18n } from '@/contexts/I18nContext';
 import { avatarSrc } from '@task/core/features/users/avatar';
+import { toast } from '@/components/ui/Toast';
 
 type ProjectView = 'list' | 'board' | 'calendar';
 
@@ -146,7 +147,7 @@ export const ProjectBoard = ({ projectId, spaceId }: { projectId: number; spaceI
       if (removed) setTasksForProject(projectId, await getTasksByProject(projectId));
     } catch (error) {
       console.warn("Failed to save statuses", error instanceof Error ? error.message : String(error));
-      window.alert('Could not save the status. Please try again.');
+      toast.error('Could not save the status. Please try again.');
     }
   }, [project, projectId, setProjectLocally, setTasksForProject]);
 

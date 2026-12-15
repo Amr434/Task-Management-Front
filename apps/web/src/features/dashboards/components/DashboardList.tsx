@@ -15,6 +15,7 @@ import { Dashboard } from '@task/core/features/dashboards/types';
 import { deleteDashboard, renameDashboard } from '@task/core/features/dashboards/api';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { PromptDialog } from '@/components/ui/PromptDialog';
+import { toast } from '@/components/ui/Toast';
 
 interface DashboardListProps {
   dashboards: Dashboard[];
@@ -82,7 +83,7 @@ export const DashboardList: React.FC<DashboardListProps> = ({ dashboards, onRefr
       setPendingDelete(null);
       onRefresh();
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'Failed to delete dashboard');
+      toast.error(err instanceof Error ? err.message : 'Failed to delete dashboard');
     } finally {
       setIsDeleting(false);
     }
@@ -96,7 +97,7 @@ export const DashboardList: React.FC<DashboardListProps> = ({ dashboards, onRefr
       setPendingRename(null);
       onRefresh();
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'Failed to rename dashboard');
+      toast.error(err instanceof Error ? err.message : 'Failed to rename dashboard');
     } finally {
       setIsRenaming(false);
     }

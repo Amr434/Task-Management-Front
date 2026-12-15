@@ -21,6 +21,7 @@ import { PromptDialog } from '@/components/ui/PromptDialog';
 import { CreateUserModal } from '@/features/users/components/CreateUserModal';
 import { DeleteUserDialog } from '@/features/users/components/DeleteUserDialog';
 import { UserAvatar } from '@/components/ui/UserAvatar';
+import { toast } from '@/components/ui/Toast';
 
 // User management. Super Admin: Admins + Members. Admin: Members only.
 // The list and the actions come from the shared useManagedUsers hook (also used
@@ -52,7 +53,7 @@ export default function UsersPage() {
       await action();
       onDone();
     } catch (err) {
-      alert(err instanceof Error ? err.message : String(err));
+      toast.error(err instanceof Error ? err.message : String(err));
     }
   };
 
@@ -258,7 +259,7 @@ export default function UsersPage() {
           onClose={() => setPendingReset(null)}
           onConfirm={(value) => {
             if (!isValidTemporaryPassword(value)) {
-              alert(t.temporaryPasswordHint);
+              toast.info(t.temporaryPasswordHint);
               return;
             }
             attempt(() => resetPassword(pendingReset, value), () => setPendingReset(null));

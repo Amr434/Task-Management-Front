@@ -11,6 +11,7 @@ import { PriorityMenu, AssigneeMenu, DateMenu, TagMenu, TagPills, AvatarStack, s
 import { useI18n } from '@/contexts/I18nContext';
 import { uploadAttachment } from '@/features/attachments/api';
 import { RichTextEditor } from './RichTextEditor';
+import { toast } from '@/components/ui/Toast';
 
 interface CreateTaskModalProps {
   onClose: () => void;
@@ -97,8 +98,8 @@ export const CreateTaskModal: React.FC<CreateTaskModalProps> = ({ onClose, proje
   const toggle = (menu: Menu) => setOpenMenu((cur) => (cur === menu ? null : menu));
 
   const handleCreateTask = async () => {
-    if (!taskName.trim()) { alert(t.taskNameRequired); return; }
-    if (!selectedProjectId) { alert(t.selectProjectRequired); return; }
+    if (!taskName.trim()) { toast.error(t.taskNameRequired); return; }
+    if (!selectedProjectId) { toast.error(t.selectProjectRequired); return; }
 
     try {
       setIsSubmitting(true);
@@ -133,7 +134,7 @@ export const CreateTaskModal: React.FC<CreateTaskModalProps> = ({ onClose, proje
       onClose();
     } catch (error) {
       console.error('Failed to create task', error);
-      alert(t.createTaskFailed);
+      toast.error(t.createTaskFailed);
     } finally {
       setIsSubmitting(false);
     }

@@ -5,6 +5,7 @@ import { Check, GripVertical, Plus, Trash2 } from 'lucide-react';
 import { ChecklistItem, userDisplayName } from '@task/core/features/tasks/types';
 import { ChecklistProgress, useChecklist } from '@task/core/features/tasks/hooks/useChecklist';
 import { useI18n } from '@/contexts/I18nContext';
+import { toast } from '@/components/ui/Toast';
 
 interface TaskChecklistProps {
   taskId: number;
@@ -18,7 +19,7 @@ export const TaskChecklist: React.FC<TaskChecklistProps> = ({ taskId, onSaved })
   const { t } = useI18n();
   const { items, isLoading, error, progress, add, toggle, rename, remove, move } = useChecklist(taskId, {
     onSaved,
-    onError: (message) => alert(message),
+    onError: (message) => toast.error(message),
   });
 
   const [adding, setAdding] = useState(false);

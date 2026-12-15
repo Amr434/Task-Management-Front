@@ -10,6 +10,7 @@ import { StatusSummaryCards } from './StatusSummaryCards';
 import { WorkloadChart } from './WorkloadChart';
 import { AssigneePieChart } from './AssigneePieChart';
 import { CompletedThisWeekList } from './CompletedThisWeekList';
+import { toast } from '@/components/ui/Toast';
 
 interface DashboardViewProps {
   initialSummary: DashboardSummary;
@@ -39,7 +40,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ initialSummary }) 
     try {
       await exportDashboardPdf(exportRef.current, summary);
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'Failed to export PDF');
+      toast.error(err instanceof Error ? err.message : 'Failed to export PDF');
     } finally {
       setIsExporting(false);
     }

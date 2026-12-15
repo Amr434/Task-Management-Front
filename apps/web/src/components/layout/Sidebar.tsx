@@ -18,6 +18,7 @@ import { SpaceIcon } from '@/features/spaces/components/SpaceIcon';
 import { CreateProjectModal } from '@/features/projects/components/CreateProjectModal';
 import { CreateTaskModal } from '@/features/tasks/components/CreateTaskModal';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
+import { toast } from '@/components/ui/Toast';
 
 export const Sidebar = () => {
   const router = useRouter();
@@ -140,7 +141,7 @@ export const Sidebar = () => {
       }
     } catch (err) {
       console.warn("Failed to delete space", err instanceof Error ? err.message : String(err));
-      alert(err instanceof Error ? err.message : "Failed to delete space");
+      toast.error(err instanceof Error ? err.message : "Failed to delete space");
     } finally {
       setIsDeleting(false);
     }
@@ -170,7 +171,7 @@ export const Sidebar = () => {
       setSpaces(prev => [...prev, newSpace]);
     } catch (err) {
       console.warn("Failed to duplicate space", err instanceof Error ? err.message : String(err));
-      alert(err instanceof Error ? err.message : "Failed to duplicate space");
+      toast.error(err instanceof Error ? err.message : "Failed to duplicate space");
     } finally {
       setDuplicatingId(null);
     }
@@ -213,7 +214,7 @@ export const Sidebar = () => {
       }));
     } catch (err) {
       console.warn("Failed to duplicate project", err instanceof Error ? err.message : String(err));
-      alert(err instanceof Error ? err.message : "Failed to duplicate project");
+      toast.error(err instanceof Error ? err.message : "Failed to duplicate project");
     } finally {
       setDuplicatingProjectId(null);
     }
@@ -241,7 +242,7 @@ export const Sidebar = () => {
       });
     } catch (err) {
       console.warn("Failed to move project", err instanceof Error ? err.message : String(err));
-      alert(err instanceof Error ? err.message : "Failed to move project");
+      toast.error(err instanceof Error ? err.message : "Failed to move project");
     }
   };
 
@@ -266,7 +267,7 @@ export const Sidebar = () => {
       }
     } catch (err) {
       console.warn("Failed to delete project", err instanceof Error ? err.message : String(err));
-      alert(err instanceof Error ? err.message : "Failed to delete project");
+      toast.error(err instanceof Error ? err.message : "Failed to delete project");
     } finally {
       setIsDeleting(false);
     }

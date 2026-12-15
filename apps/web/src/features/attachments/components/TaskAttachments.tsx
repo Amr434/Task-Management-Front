@@ -5,6 +5,7 @@ import { Paperclip, Trash2, Download } from 'lucide-react';
 import { AttachmentItem, getTaskAttachments, uploadAttachment, deleteAttachment, downloadAttachment, formatFileSize } from '../api';
 import { userDisplayName } from '@task/core/features/tasks/types';
 import { useI18n } from '@/contexts/I18nContext';
+import { toast } from '@/components/ui/Toast';
 
 // Attachment list + upload dropzone for one task (rendered inside the task
 // detail sidebar). Files live on the API host, so every project member the
@@ -34,7 +35,7 @@ export const TaskAttachments: React.FC<{ taskId: number; onChange?: () => void }
       }
     } catch (e) {
       console.warn('Failed to upload attachment', e instanceof Error ? e.message : String(e));
-      alert(e instanceof Error ? e.message : t.uploadFailed);
+      toast.error(e instanceof Error ? e.message : t.uploadFailed);
     } finally {
       setUploading(false);
     }
