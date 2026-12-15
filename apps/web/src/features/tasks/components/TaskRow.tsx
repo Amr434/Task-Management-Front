@@ -67,19 +67,6 @@ export const TaskRow: React.FC<TaskRowProps> = ({ task, childrenByParent, depth 
 
   const toggle = (field: RowField) => setOpenField((cur) => (cur === field ? null : field));
 
-  // Optimistically apply the change locally and revert on failure. The PUT
-  // response is intentionally NOT written to the store: the backend maps it
-  // without loading tags/assignees, so spreading it would wipe those fields.
-  const handleMarkComplete = () => {
-    if (task.status === 2) return;
-    const prev = task.status;
-    updateTaskLocally(task.id, { status: 2 });
-    patchTask(task, { status: 2 }).catch((e) => {
-      console.warn(e);
-      updateTaskLocally(task.id, { status: prev });
-    });
-  };
-
   const commitRename = () => {
     const next = titleDraft.trim();
     setRenaming(false);
@@ -186,7 +173,7 @@ export const TaskRow: React.FC<TaskRowProps> = ({ task, childrenByParent, depth 
         style={{ gridTemplateColumns }}
         ref={rootRef}
         onClick={(e) => {
-          if ((e.target as HTMLElement).closest('.row-action-wrap, .task-row-checkbox, .task-expand, .task-status-btn, .task-row-actions, .composer-dropdown, .tag-pills, .task-title-input, .task-row-more')) {
+          if ((e.target as HTMLElement).closest('.row-action-wrap, .task-row-checkbox, .task-expand, .task-row-actions, .composer-dropdown, .tag-pills, .task-title-input, .task-row-more')) {
             return;
           }
           setDetailTaskId(task.id);
@@ -212,9 +199,10 @@ export const TaskRow: React.FC<TaskRowProps> = ({ task, childrenByParent, depth 
             {hasChildren && (expanded ? <ChevronDown size={14} /> : <ChevronRight size={14} />)}
           </span>
 
-          <button className="task-status-btn" onClick={handleMarkComplete}>
+          {/* Display only: completing a task is done from its status, never by a stray click. */}
+          <span className="task-status-btn" aria-hidden>
             <StatusGlyph />
-          </button>
+          </span>
 
           {renaming ? (
             <input

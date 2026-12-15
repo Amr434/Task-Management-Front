@@ -3,7 +3,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ChevronDown, ChevronRight, Flag } from 'lucide-react';
-import { getAssignedTasks, patchTask } from '@task/core/features/tasks/api';
+import { getAssignedTasks } from '@task/core/features/tasks/api';
 import { isNetworkError } from '@task/core/services/apiClient';
 import { TaskItem, TaskStatus, priorityMeta } from '@task/core/features/tasks/types';
 import { useAuthStore } from '@task/core/features/auth/store/useAuthStore';
@@ -78,15 +78,6 @@ export default function TodayAndOverduePage() {
     return result;
   }, [tasks, tab, currentUser]);
 
-  const markComplete = (task: TaskItem) => {
-    if (task.status === TaskStatus.Complete) return;
-    setTasks((prev) => prev.map((t) => (t.id === task.id ? { ...t, status: TaskStatus.Complete } : t)));
-    patchTask(task, { status: TaskStatus.Complete }).catch((e) => {
-      console.warn('Failed to complete task', e instanceof Error ? e.message : String(e));
-      setTasks((prev) => prev.map((t) => (t.id === task.id ? { ...t, status: task.status } : t)));
-    });
-  };
-
   const renderBucket = (bucket: Bucket) => {
     const items = buckets[bucket];
     const isCollapsed = collapsed[bucket];
@@ -122,10 +113,9 @@ export default function TodayAndOverduePage() {
                     onClick={() => router.push(`/projects/${task.projectId}`)}
                   >
                     <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0, flex: 1 }}>
-                      <button
-                        title="Mark complete"
-                        onClick={(e) => { e.stopPropagation(); markComplete(task); }}
-                        style={{ width: '14px', height: '14px', border: '1px solid var(--text-secondary)', borderRadius: '50%', background: task.status === TaskStatus.Complete ? '#00c875' : 'transparent', cursor: 'pointer', flexShrink: 0, padding: 0 }}
+                      <span
+                        aria-hidden
+                        style={{ width: '14px', height: '14px', border: '1px solid var(--text-secondary)', borderRadius: '50%', background: task.status === TaskStatus.Complete ? '#00c875' : 'transparent', flexShrink: 0, boxSizing: 'border-box' }}
                       />
                       <span style={{ fontSize: '14px', color: 'var(--text-primary)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0 }}>
                         {task.title}
