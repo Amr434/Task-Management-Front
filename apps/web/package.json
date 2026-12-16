@@ -13,6 +13,7 @@
     "@microsoft/signalr": "^10.0.0",
     "@task/core": "*",
     "axios": "^1.18.1",
+    "bidi-js": "^1.1.0",
     "html2canvas": "^1.4.1",
     "jspdf": "^4.2.1",
     "lucide-react": "^1.22.0",
