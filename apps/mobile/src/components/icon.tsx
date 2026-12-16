@@ -59,6 +59,12 @@ const NAMES = {
   checkAll: 'checkmark-done-outline',
   alarm: 'alarm-outline',
   mail: 'mail-outline',
+  sprint: 'timer-outline',
+  report: 'document-text-outline',
+  star: 'star-outline',
+  starFilled: 'star',
+  edit: 'create-outline',
+  share: 'share-outline',
 } as const;
 
 export type IconName = keyof typeof NAMES;

@@ -36,6 +36,9 @@ import {
   type User,
 } from '@task/core/features/tasks/types';
 import { useAuthStore } from '@task/core/features/auth/store/useAuthStore';
+import { NO_SPRINTS, currentSprint, useSprintStore } from '@task/core/features/sprints/store';
+import { setTaskSprint } from '@task/core/features/sprints/api';
+import { formatDayRange } from '@task/core/features/sprints/format';
 
 import { DatePickerSheet } from '@/components/date-picker-sheet';
 import { DescriptionField } from '@/components/description-field';
@@ -49,7 +52,7 @@ import { Avatar, Chip, ErrorState, Field, Loading, PrimaryButton, Sheet, SheetOp
 import { STATUS_META, STATUS_ORDER, formatDueDate, nextStatus } from '@/features/tasks/display';
 import { useTheme } from '@/theme';
 
-type SheetName = 'status' | 'priority' | 'due' | 'assignee' | 'tags' | 'subtask' | null;
+type SheetName = 'status' | 'priority' | 'due' | 'assignee' | 'tags' | 'subtask' | 'sprint' | null;
 
 export default function TaskScreen() {
   const theme = useTheme();
@@ -72,6 +75,14 @@ export default function TaskScreen() {
 
   const [subtaskTitle, setSubtaskTitle] = useState('');
   const [addingSubtask, setAddingSubtask] = useState(false);
+
+  // The project's sprints, for the Sprint field.
+  const sprintProjectId = Number(projectId) || 0;
+  const sprints = useSprintStore((s) => s.byProjectId[sprintProjectId]) ?? NO_SPRINTS;
+  const loadSprints = useSprintStore((s) => s.load);
+  useEffect(() => {
+    if (sprintProjectId) loadSprints(sprintProjectId).catch(() => undefined);
+  }, [sprintProjectId, loadSprints]);
 
   // Bumped after every successful save so the history reloads.
   const [historyVersion, setHistoryVersion] = useState(0);
@@ -107,6 +118,21 @@ export default function TaskScreen() {
 
   // Every edit applies locally first. The PUT response comes back with empty
   // tags and assignees, so it must never replace what is on screen.
+  // The sprint has its own endpoint (PUT /Tasks/{id}/sprint), not part of the
+  // full-task PUT that apply() sends.
+  const changeSprint = async (sprintId: number | null) => {
+    if (!task || (task.sprintId ?? null) === sprintId) return;
+    const previous = task.sprintId ?? null;
+    setTask({ ...task, sprintId });
+    try {
+      await setTaskSprint(task.id, sprintId);
+      bumpHistory();
+    } catch (err) {
+      setTask((t) => (t ? { ...t, sprintId: previous } : t));
+      Alert.alert('Could not change the sprint', err instanceof Error ? err.message : 'Please try again.');
+    }
+  };
+
   const apply = async (patch: Partial<TaskItem>) => {
     if (!task) return;
     const previous = task;
@@ -331,6 +357,12 @@ export default function TaskScreen() {
             <Chip text="Nobody" color={theme.textSecondary} />
           )}
         </DetailRow>
+        <DetailRow label="Sprint" onPress={() => setSheet('sprint')}>
+          <Chip
+            text={sprints.find((s) => s.id === task.sprintId)?.name ?? 'None'}
+            color={task.sprintId != null ? theme.accent : theme.textSecondary}
+          />
+        </DetailRow>
         <DetailRow label="Tags" onPress={() => setSheet('tags')}>
           {task.tags?.length ? (
             <View style={styles.chips}>
@@ -438,6 +470,29 @@ export default function TaskScreen() {
             }}
           />
         ))}
+      </Sheet>
+
+      <Sheet visible={sheet === 'sprint'} title="Sprint" onClose={() => setSheet(null)}>
+        {sprints.length === 0 ? (
+          <Text style={{ color: theme.textSecondary, paddingVertical: 12 }}>
+            This list has no sprints yet. Add them from the list&apos;s Sprint filter.
+          </Text>
+        ) : (
+          sprints.map((s) => (
+            <SheetOption
+              key={s.id}
+              label={`${s.name}${currentSprint(sprints)?.id === s.id ? ' (current)' : ''} · ${formatDayRange(s.startDate, s.endDate)}`}
+              selected={task.sprintId === s.id}
+              onPress={() => {
+                setSheet(null);
+                void changeSprint(s.id);
+              }}
+            />
+          ))
+        )}
+        {task.sprintId != null ? (
+          <SheetOption label="No sprint" onPress={() => { setSheet(null); void changeSprint(null); }} />
+        ) : null}
       </Sheet>
 
       <Sheet visible={sheet === 'priority'} title="Priority" onClose={() => setSheet(null)}>

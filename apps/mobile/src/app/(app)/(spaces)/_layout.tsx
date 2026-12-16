@@ -21,6 +21,8 @@ export default function SpacesStackLayout() {
       <Stack.Screen name="project/[id]" options={{ title: 'Project' }} />
       <Stack.Screen name="task/new" options={{ title: 'New Task' }} />
       <Stack.Screen name="task/[id]" options={{ title: 'Task' }} />
+      <Stack.Screen name="sprints/[projectId]" options={{ title: 'Sprints' }} />
+      <Stack.Screen name="report/[projectId]" options={{ title: 'PDF report' }} />
     </Stack>
   );
 }
