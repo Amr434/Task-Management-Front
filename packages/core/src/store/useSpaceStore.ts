@@ -4,6 +4,7 @@ import { Project } from '../features/projects/types';
 import { TaskItem, Priority, TaskStatus } from '../features/tasks/types';
 import { getTasksByProject } from '../features/tasks/api';
 import apiClient from '../services/apiClient';
+import { SprintFilter } from '../features/sprints/types';
 
 export type GroupBy = 'status' | 'assignee' | 'priority' | 'tags' | 'dueDate' | 'none';
 export type GroupDir = 'asc' | 'desc';
@@ -31,13 +32,18 @@ interface SpaceState {
   filterPriority: Priority | null;
   filterStatus: TaskStatus | null;
   filterTagId: number | null;
-  filterAssigneeId: number | null;
+  // Show tasks assigned to any of these people (empty = everyone).
+  filterAssigneeIds: number[];
+  // Show tasks of one sprint, or of no sprint ('none'); null = any.
+  filterSprintId: SprintFilter;
   setFilterQuery: (query: string) => void;
   setShowClosed: (showClosed: boolean) => void;
   setFilterPriority: (priority: Priority | null) => void;
   setFilterStatus: (status: TaskStatus | null) => void;
   setFilterTagId: (tagId: number | null) => void;
-  setFilterAssigneeId: (userId: number | null) => void;
+  setFilterAssigneeIds: (userIds: number[]) => void;
+  toggleFilterAssignee: (userId: number) => void;
+  setFilterSprintId: (sprint: SprintFilter) => void;
   clearFilters: () => void;
 
   // List-view column visibility ("Customize" popover).
@@ -75,14 +81,21 @@ export const useSpaceStore = create<SpaceState>((set) => ({
   filterPriority: null,
   filterStatus: null,
   filterTagId: null,
-  filterAssigneeId: null,
+  filterAssigneeIds: [],
+  filterSprintId: null,
   setFilterQuery: (query) => set({ filterQuery: query }),
   setShowClosed: (showClosed) => set({ showClosed }),
   setFilterPriority: (priority) => set({ filterPriority: priority }),
   setFilterStatus: (status) => set({ filterStatus: status }),
   setFilterTagId: (tagId) => set({ filterTagId: tagId }),
-  setFilterAssigneeId: (userId) => set({ filterAssigneeId: userId }),
-  clearFilters: () => set({ filterQuery: '', showClosed: false, filterPriority: null, filterStatus: null, filterTagId: null, filterAssigneeId: null }),
+  setFilterAssigneeIds: (userIds) => set({ filterAssigneeIds: [...new Set(userIds)] }),
+  toggleFilterAssignee: (userId) => set((state) => ({
+    filterAssigneeIds: state.filterAssigneeIds.includes(userId)
+      ? state.filterAssigneeIds.filter((id) => id !== userId)
+      : [...state.filterAssigneeIds, userId],
+  })),
+  setFilterSprintId: (sprint) => set({ filterSprintId: sprint }),
+  clearFilters: () => set({ filterQuery: '', showClosed: false, filterPriority: null, filterStatus: null, filterTagId: null, filterAssigneeIds: [], filterSprintId: null }),
 
   // Column visibility initial state — all columns shown.
   visibleColumns: { assignee: true, dueDate: true, priority: true, tags: true },

@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { useSpaceStore } from '@task/core/store/useSpaceStore';
-import { X, Calendar, Flag, Tag as TagIcon, Users, FileText, CheckCircle, ChevronRight, Play, Paperclip, Check } from 'lucide-react';
+import { X, Calendar, Flag, Tag as TagIcon, Users, FileText, CheckCircle, ChevronRight, Play, Paperclip, Check, Timer, Ban } from 'lucide-react';
 import { StatusMenu, PriorityMenu, DateMenu, TagMenu, AssigneeMenu, Avatar } from './TaskFieldMenus';
 import { PRIORITY_META, Priority, TaskItem, TaskStatus, User, userDisplayName } from '@task/core/features/tasks/types';
 import { patchTask, addTagToTask, removeTagFromTask, assignUserToTask, removeUserFromTask } from '@task/core/features/tasks/api';
@@ -12,6 +12,10 @@ import { TaskAttachments } from '@/features/attachments/components/TaskAttachmen
 import { TaskHistory } from './TaskHistory';
 import { TaskChecklist } from './TaskChecklist';
 import { RichTextEditor } from './RichTextEditor';
+import { currentSprint, NO_SPRINTS, useSprintStore } from '@task/core/features/sprints/store';
+import { setTaskSprint } from '@task/core/features/sprints/api';
+import { formatDayRange } from '@task/core/features/sprints/format';
+import { toast, errorMessage } from '@/components/ui/Toast';
 
 export const TaskDetailSidebar: React.FC = () => {
   const { detailTaskId, setDetailTaskId, tasksByProjectId, assignedTasks, projects, updateTaskLocally, addTaskLocally } = useSpaceStore();
@@ -20,7 +24,7 @@ export const TaskDetailSidebar: React.FC = () => {
     3: t.priorityUrgent, 2: t.priorityHigh, 1: t.priorityNormal, 0: t.priorityLow,
   };
   
-  const [openField, setOpenField] = useState<'status' | 'assignee' | 'dates' | 'priority' | 'tags' | null>(null);
+  const [openField, setOpenField] = useState<'status' | 'assignee' | 'dates' | 'priority' | 'tags' | 'sprint' | null>(null);
   
   // Find the task
   let task: TaskItem | null = null;
@@ -40,6 +44,15 @@ export const TaskDetailSidebar: React.FC = () => {
     const found = assignedTasks.find(t => t.id === detailTaskId);
     if (found) task = found;
   }
+
+  // The task's project sprints, for the Sprint field.
+  const taskProjectId = task?.projectId;
+  const sprints = useSprintStore((s) => (taskProjectId ? s.byProjectId[taskProjectId] : undefined));
+  const loadSprints = useSprintStore((s) => s.load);
+  useEffect(() => {
+    if (!taskProjectId) return;
+    loadSprints(taskProjectId).catch((e) => console.warn('Failed to load sprints', e instanceof Error ? e.message : String(e)));
+  }, [taskProjectId, loadSprints]);
 
   // Ref to handle clicking outside popup menus to close them,
   // but we don't strictly need it if the menus manage their own clicks,
@@ -99,7 +112,7 @@ export const TaskDetailSidebar: React.FC = () => {
     return null;
   }
 
-  const toggle = (field: 'status' | 'assignee' | 'dates' | 'priority' | 'tags') => 
+  const toggle = (field: 'status' | 'assignee' | 'dates' | 'priority' | 'tags' | 'sprint') => 
     setOpenField(cur => cur === field ? null : field);
 
   // Status mapping
@@ -129,6 +142,25 @@ export const TaskDetailSidebar: React.FC = () => {
       console.warn('Failed to update assignees', e instanceof Error ? e.message : String(e));
       updateTaskLocally(task.id, { assignees });
     });
+  };
+
+  const sprintList = sprints ?? NO_SPRINTS;
+  const taskSprint = sprintList.find((s) => s.id === task.sprintId) ?? null;
+  const runningSprint = currentSprint(sprintList);
+
+  const changeSprint = (sprintId: number | null) => {
+    if (!task) return;
+    setOpenField(null);
+    const previous = task.sprintId ?? null;
+    if (previous === sprintId) return;
+    const id = task.id;
+    updateTaskLocally(id, { sprintId });
+    setTaskSprint(id, sprintId)
+      .then(() => bumpHistory())
+      .catch((err) => {
+        updateTaskLocally(id, { sprintId: previous });
+        toast.error(errorMessage(err, t.setSprintFailed));
+      });
   };
 
   const handleDescChange = (markdown: string) => {
@@ -280,6 +312,53 @@ export const TaskDetailSidebar: React.FC = () => {
                         setOpenField(null);
                       }}
                     />
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Sprint */}
+            <div className="tds-field-row">
+              <div className="tds-field-label"><Timer size={14} /> {t.sprintLabel}</div>
+              <div className="tds-field-value">
+                <button className="tds-field-btn" onClick={() => toggle('sprint')}>
+                  {taskSprint ? (
+                    <span className="tds-sprint-value">
+                      {taskSprint.name}
+                      <span className="tds-sprint-dates">{formatDayRange(taskSprint.startDate, taskSprint.endDate)}</span>
+                    </span>
+                  ) : t.emptyValue}
+                </button>
+                {openField === 'sprint' && (
+                  <div className="popup-anchor bottom-left">
+                    <div className="composer-dropdown">
+                      <div className="dd-section-title">{t.sprintLabel}</div>
+                      {sprintList.length === 0 && <div className="dd-empty">{t.noSprintsYet}</div>}
+                      {sprintList.map((s) => (
+                        <button
+                          key={s.id}
+                          className={`dd-row ${task!.sprintId === s.id ? 'selected' : ''}`}
+                          onClick={() => changeSprint(s.id)}
+                        >
+                          <Timer size={16} />
+                          <span className="tds-sprint-option">
+                            <span>
+                              {s.name}
+                              {runningSprint?.id === s.id && <span className="sprint-current-pill">{t.currentSprint}</span>}
+                            </span>
+                            <span className="tds-sprint-dates">{formatDayRange(s.startDate, s.endDate)}</span>
+                          </span>
+                        </button>
+                      ))}
+                      {task.sprintId != null && (
+                        <>
+                          <div className="dd-divider" />
+                          <button className="dd-row" onClick={() => changeSprint(null)}>
+                            <Ban size={17} /> <span>{t.noSprint}</span>
+                          </button>
+                        </>
+                      )}
+                    </div>
                   </div>
                 )}
               </div>

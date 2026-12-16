@@ -465,6 +465,59 @@ export const ar: Dictionary = {
   settingsSaved: 'تم الحفظ',
   settingsSaveFailed: 'تعذر الحفظ. حاول مرة أخرى.',
 
+  // Filter by people
+  filterByPeople: 'تصفية حسب الأشخاص',
+  peopleSelected: '{n} أشخاص',
+
+  // Sprints
+  sprintLabel: 'السبرنت',
+  allSprints: 'كل السبرنتات',
+  noSprint: 'بدون سبرنت',
+  currentSprint: 'الحالي',
+  filterBySprint: 'تصفية حسب السبرنت',
+  manageSprints: 'إدارة السبرنتات',
+  sprintsTitle: 'السبرنتات',
+  noSprintsYet: 'لا توجد سبرنتات بعد. أضف أول سبرنت بالأسفل.',
+  sprintName: 'الاسم',
+  sprintNamePlaceholder: 'مثال: سبرنت 4',
+  sprintStart: 'البداية',
+  sprintEnd: 'النهاية',
+  addSprint: 'إضافة سبرنت',
+  saveSprint: 'حفظ',
+  editSprint: 'تعديل',
+  deleteSprint: 'حذف السبرنت',
+  confirmDeleteSprint: 'حذف "{name}"؟ تبقى مهامه في المشروع، لكنها تخرج من السبرنت.',
+  sprintTaskCount: '{n} مهام',
+  sprintDatesInvalid: 'يجب أن يكون تاريخ النهاية في يوم البداية أو بعده.',
+  sprintNameRequired: 'اكتب اسمًا للسبرنت.',
+  sprintSaveFailed: 'تعذر حفظ السبرنت. حاول مرة أخرى.',
+  setSprintFailed: 'تعذر تغيير السبرنت. حاول مرة أخرى.',
+
+  // Default view
+  setAsDefaultView: 'اجعله العرض الافتراضي لي',
+  defaultViewBadge: 'افتراضي',
+  defaultViewHint: 'تفتح المشاريع بهذا العرض لك أنت فقط، ولا يتأثر غيرك.',
+  defaultViewSaved: 'أصبح {view} عرضك الافتراضي.',
+  defaultViewSaveFailed: 'تعذر حفظ العرض الافتراضي. حاول مرة أخرى.',
+
+  // Sprint PDF report
+  generatePdf: 'إنشاء PDF',
+  reportDialogTitle: 'إنشاء تقرير PDF',
+  reportBasisHint: 'تُضمَّن المهام التي يقع تاريخ استحقاقها داخل الفترة.',
+  reportFrom: 'من',
+  reportTo: 'إلى',
+  reportUseSprint: 'استخدام تواريخ سبرنت',
+  reportThisWeek: 'هذا الأسبوع',
+  reportThisMonth: 'هذا الشهر',
+  reportApplyFilters: 'فقط المهام المطابقة لتصفية الأشخاص والسبرنت الحالية',
+  reportMatching: '{n} مهام مستحقة في هذه الفترة',
+  reportNoTasks: 'لا توجد مهام مستحقة في هذه الفترة.',
+  reportDownload: 'تنزيل PDF',
+  reportBuilding: 'جارٍ إنشاء PDF…',
+  reportFailed: 'تعذر إنشاء ملف PDF. حاول مرة أخرى.',
+  reportRangeInvalid: 'يجب أن يكون تاريخ النهاية في يوم البداية أو بعده.',
+  reportReady: 'تم تنزيل ملف PDF.',
+
   // General
   invalidProjectId: 'معرف المشروع غير صالح',
 };

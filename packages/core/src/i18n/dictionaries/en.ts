@@ -464,6 +464,59 @@ export const en = {
   settingsSaved: 'Saved',
   settingsSaveFailed: "Couldn't save. Please try again.",
 
+  // Filter by people
+  filterByPeople: 'Filter by people',
+  peopleSelected: '{n} people',
+
+  // Sprints
+  sprintLabel: 'Sprint',
+  allSprints: 'All sprints',
+  noSprint: 'No sprint',
+  currentSprint: 'Current',
+  filterBySprint: 'Filter by sprint',
+  manageSprints: 'Manage sprints',
+  sprintsTitle: 'Sprints',
+  noSprintsYet: 'No sprints yet. Add the first one below.',
+  sprintName: 'Name',
+  sprintNamePlaceholder: 'e.g. Sprint 4',
+  sprintStart: 'Start',
+  sprintEnd: 'End',
+  addSprint: 'Add sprint',
+  saveSprint: 'Save',
+  editSprint: 'Edit',
+  deleteSprint: 'Delete sprint',
+  confirmDeleteSprint: 'Delete "{name}"? Its tasks stay in the project; they just leave the sprint.',
+  sprintTaskCount: '{n} tasks',
+  sprintDatesInvalid: 'The end date must be on or after the start date.',
+  sprintNameRequired: 'Give the sprint a name.',
+  sprintSaveFailed: 'Could not save the sprint. Please try again.',
+  setSprintFailed: 'Could not change the sprint. Please try again.',
+
+  // Default view
+  setAsDefaultView: 'Set as my default',
+  defaultViewBadge: 'Default',
+  defaultViewHint: 'Projects open in this view for you. Nobody else is affected.',
+  defaultViewSaved: '{view} is now your default view.',
+  defaultViewSaveFailed: 'Could not save your default view. Please try again.',
+
+  // Sprint PDF report
+  generatePdf: 'Generate PDF',
+  reportDialogTitle: 'Generate PDF report',
+  reportBasisHint: 'Tasks are included when their due date falls within the range.',
+  reportFrom: 'From',
+  reportTo: 'To',
+  reportUseSprint: "Use a sprint's dates",
+  reportThisWeek: 'This week',
+  reportThisMonth: 'This month',
+  reportApplyFilters: 'Only tasks matching the current people and sprint filters',
+  reportMatching: '{n} tasks due in this range',
+  reportNoTasks: 'No tasks are due in this range.',
+  reportDownload: 'Download PDF',
+  reportBuilding: 'Building PDF…',
+  reportFailed: 'Could not build the PDF. Please try again.',
+  reportRangeInvalid: 'The end date must be on or after the start date.',
+  reportReady: 'PDF downloaded.',
+
   // General
   invalidProjectId: 'Invalid Project ID',
 };

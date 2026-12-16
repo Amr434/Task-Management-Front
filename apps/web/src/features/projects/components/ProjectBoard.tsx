@@ -9,25 +9,64 @@ import { TaskItem, TaskStatus } from '@task/core/features/tasks/types';
 import { SpaceListView } from '@/features/spaces/components/SpaceListView';
 import { BoardView } from '@/features/tasks/components/BoardView';
 import { CalendarView } from '@/features/tasks/components/CalendarView';
-import { LayoutGrid, List as ListIcon, Columns, Calendar, Plus, MoreHorizontal, Share2 } from 'lucide-react';
+import { LayoutGrid, List as ListIcon, Columns, Calendar, Plus, MoreHorizontal, Share2, FileDown, Star } from 'lucide-react';
 import { useSpaceStore } from '@task/core/store/useSpaceStore';
 import { InviteMemberModal } from '@/features/invitations/components/InviteMemberModal';
 import { InvitationTargetType } from '@task/core/features/invitations/types';
 import { useI18n } from '@/contexts/I18nContext';
 import { avatarSrc } from '@task/core/features/users/avatar';
-import { toast } from '@/components/ui/Toast';
+import { toast, errorMessage } from '@/components/ui/Toast';
+import { TaskView, usePreferencesStore } from '@task/core/features/users/preferences';
+import { AssigneeFilterControl } from '@/features/spaces/components/AssigneeFilterControl';
+import { SprintFilterControl } from '@/features/sprints/components/SprintFilterControl';
+import { ReportDialog } from '@/features/sprints/report/ReportDialog';
 
-type ProjectView = 'list' | 'board' | 'calendar';
+type ProjectView = TaskView;
 
 export const ProjectBoard = ({ projectId, spaceId }: { projectId: number; spaceId?: number }) => {
   const { t } = useI18n();
   const { projects, tasksByProjectId, setProjectLocally, setTasksForProject, addTaskLocally, updateTaskLocally } = useSpaceStore();
+  const space = useSpaceStore((s) => s.space);
+  const setFilterSprintId = useSpaceStore((s) => s.setFilterSprintId);
+  const setFilterAssigneeIds = useSpaceStore((s) => s.setFilterAssigneeIds);
+  const defaultView = usePreferencesStore((s) => s.defaultView);
+  const loadPreferences = usePreferencesStore((s) => s.load);
+  const setDefaultView = usePreferencesStore((s) => s.setDefaultView);
   const project = projects.find((p) => p.id === projectId) || null;
   const tasks = tasksByProjectId[projectId] || [];
   
   const [isLoading, setIsLoading] = useState(true);
-  const [activeView, setActiveView] = useState<ProjectView>('list');
+  // Null until the user's saved default view is known, so the page doesn't
+  // flash List before switching to their real choice.
+  const [activeView, setActiveView] = useState<ProjectView | null>(null);
   const [isInviteModalOpen, setIsInviteModalOpen] = useState(false);
+  const [isReportOpen, setIsReportOpen] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    loadPreferences().then((view) => {
+      if (!cancelled) setActiveView((cur) => cur ?? view);
+    });
+    return () => { cancelled = true; };
+  }, [loadPreferences]);
+
+  // People and sprints differ per project: a filter carried over from another
+  // project would hide everything here.
+  useEffect(() => {
+    setFilterSprintId(null);
+    setFilterAssigneeIds([]);
+  }, [projectId, setFilterSprintId, setFilterAssigneeIds]);
+
+  const viewNames: Record<ProjectView, string> = { list: t.list, board: t.board, calendar: t.calendar };
+
+  const makeDefault = async (view: ProjectView) => {
+    try {
+      await setDefaultView(view);
+      toast.success(t.defaultViewSaved.replace('{view}', viewNames[view]));
+    } catch (err) {
+      toast.error(errorMessage(err, t.defaultViewSaveFailed));
+    }
+  };
 
   const fetchData = useCallback(async () => {
     setIsLoading(true);
@@ -151,7 +190,7 @@ export const ProjectBoard = ({ projectId, spaceId }: { projectId: number; spaceI
     }
   }, [project, projectId, setProjectLocally, setTasksForProject]);
 
-  if (isLoading) {
+  if (isLoading || activeView === null) {
     return <div className="space-loading" style={{ padding: '24px' }}>Loading Project...</div>;
   }
 
@@ -206,31 +245,64 @@ export const ProjectBoard = ({ projectId, spaceId }: { projectId: number; spaceI
             />
           )}
           
-          <div className="space-tabs">
-            <button className={`space-tab ${activeView === 'list' ? 'active' : ''}`} onClick={() => setActiveView('list')}>
-              <ListIcon size={14} />
-              {t.list}
-            </button>
-            <button className={`space-tab ${activeView === 'board' ? 'active' : ''}`} onClick={() => setActiveView('board')}>
-              <Columns size={14} />
-              {t.board}
-            </button>
-            <button className={`space-tab ${activeView === 'calendar' ? 'active' : ''}`} onClick={() => setActiveView('calendar')}>
-              <Calendar size={14} />
-              {t.calendar}
-            </button>
+          <div className="space-tabs project-tabs-row">
+            {([
+              ['list', ListIcon],
+              ['board', Columns],
+              ['calendar', Calendar],
+            ] as const).map(([view, Icon]) => (
+              <button
+                key={view}
+                className={`space-tab ${activeView === view ? 'active' : ''}`}
+                onClick={() => setActiveView(view)}
+              >
+                <Icon size={14} />
+                {viewNames[view]}
+                {defaultView === view && (
+                  <span className="view-default-pill" title={t.defaultViewHint}>{t.defaultViewBadge}</span>
+                )}
+              </button>
+            ))}
+            {activeView && defaultView !== null && activeView !== defaultView && (
+              <button
+                className="set-default-view-btn"
+                onClick={() => void makeDefault(activeView)}
+                title={t.defaultViewHint}
+              >
+                <Star size={13} /> {t.setAsDefaultView}
+              </button>
+            )}
             <div style={{width: '1px', height: '16px', backgroundColor: 'var(--border-color)', margin: '0 8px'}} />
             <button className="space-tab add-tab" style={{color: 'var(--text-secondary)'}}>
               <Plus size={14} />
               {t.view}
             </button>
+
+            {/* Filters and the report work the same in every view. */}
+            <div className="project-view-tools">
+              <SprintFilterControl projectId={project.id} tasks={tasks} />
+              <AssigneeFilterControl tasks={tasks} />
+              <button className="icon-text-btn" onClick={() => setIsReportOpen(true)}>
+                <FileDown size={14} /> {t.generatePdf}
+              </button>
+            </div>
           </div>
         </div>
+
+        {isReportOpen && (
+          <ReportDialog
+            project={project}
+            spaceName={space && space.id === project.spaceId ? space.name : undefined}
+            tasks={tasks}
+            onClose={() => setIsReportOpen(false)}
+          />
+        )}
 
         {activeView === 'list' && (
           <SpaceListView
             projects={[project]}
             tasksByProjectId={{ [project.id]: tasks }}
+            showAssigneeFilter={false}
           />
         )}
 

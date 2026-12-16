@@ -1,17 +1,25 @@
 "use client";
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { User as UserIcon, Check, Ban } from 'lucide-react';
+import { Users as UsersIcon, Check, Ban } from 'lucide-react';
 import { useSpaceStore } from '@task/core/store/useSpaceStore';
-import { User, userDisplayName } from '@task/core/features/tasks/types';
+import { TaskItem, User, userDisplayName } from '@task/core/features/tasks/types';
 import { Avatar } from '@/features/tasks/components/TaskFieldMenus';
 import { useI18n } from '@/contexts/I18nContext';
 
-// Toolbar control that filters the list to tasks assigned to a chosen user.
-export const AssigneeFilterControl: React.FC = () => {
+interface AssigneeFilterControlProps {
+  // The tasks whose assignees are offered. Defaults to every loaded project.
+  tasks?: TaskItem[];
+}
+
+// Toolbar control that narrows List, Board and Calendar to tasks assigned to
+// any of the chosen people. The choice lives in the shared filter state, so it
+// carries across views.
+export const AssigneeFilterControl: React.FC<AssigneeFilterControlProps> = ({ tasks }) => {
   const { t } = useI18n();
-  const filterAssigneeId = useSpaceStore((s) => s.filterAssigneeId);
-  const setFilterAssigneeId = useSpaceStore((s) => s.setFilterAssigneeId);
+  const filterAssigneeIds = useSpaceStore((s) => s.filterAssigneeIds);
+  const toggleFilterAssignee = useSpaceStore((s) => s.toggleFilterAssignee);
+  const setFilterAssigneeIds = useSpaceStore((s) => s.setFilterAssigneeIds);
   const tasksByProjectId = useSpaceStore((s) => s.tasksByProjectId);
 
   const [open, setOpen] = useState(false);
@@ -20,16 +28,15 @@ export const AssigneeFilterControl: React.FC = () => {
   // Offer only people actually assigned to tasks in view — not the whole user
   // directory, which members of this project may not be allowed to see.
   const users = useMemo(() => {
+    const source = tasks ?? Object.values(tasksByProjectId).flat();
     const byId = new Map<number, User>();
-    for (const tasks of Object.values(tasksByProjectId)) {
-      for (const task of tasks) {
-        for (const assignee of task.assignees ?? []) {
-          if (!byId.has(assignee.id)) byId.set(assignee.id, assignee);
-        }
+    for (const task of source) {
+      for (const assignee of task.assignees ?? []) {
+        if (!byId.has(assignee.id)) byId.set(assignee.id, assignee);
       }
     }
-    return [...byId.values()];
-  }, [tasksByProjectId]);
+    return [...byId.values()].sort((a, b) => userDisplayName(a).localeCompare(userDisplayName(b)));
+  }, [tasks, tasksByProjectId]);
 
   useEffect(() => {
     if (!open) return;
@@ -40,44 +47,54 @@ export const AssigneeFilterControl: React.FC = () => {
     return () => document.removeEventListener('mousedown', onDown);
   }, [open]);
 
-  const selected = users.find((u) => u.id === filterAssigneeId) ?? null;
-
-  const pick = (userId: number | null) => {
-    setFilterAssigneeId(userId);
-    setOpen(false);
-  };
+  const selected = users.filter((u) => filterAssigneeIds.includes(u.id));
+  const active = filterAssigneeIds.length > 0;
+  const label =
+    filterAssigneeIds.length === 0 ? t.colAssignee
+      : filterAssigneeIds.length === 1 && selected[0] ? userDisplayName(selected[0])
+        : t.peopleSelected.replace('{n}', String(filterAssigneeIds.length));
 
   return (
     <div className="group-control" ref={rootRef}>
       <button
-        className={`icon-text-btn ${filterAssigneeId !== null ? 'active' : ''}`}
+        className={`icon-text-btn ${active ? 'active' : ''}`}
         onClick={() => setOpen((v) => !v)}
+        aria-haspopup="listbox"
+        aria-expanded={open}
       >
-        <UserIcon size={14} /> {selected ? userDisplayName(selected) : t.colAssignee}
+        <UsersIcon size={14} /> {label}
+        {filterAssigneeIds.length > 1 && <span className="filter-count-badge">{filterAssigneeIds.length}</span>}
       </button>
 
       {open && (
-        <div className="group-popover align-right">
-          <div className="group-popover-title">{t.filterByAssignee}</div>
+        <div className="group-popover align-right" role="listbox" aria-multiselectable="true">
+          <div className="group-popover-title">{t.filterByPeople}</div>
 
           {users.length === 0 && <div className="dd-empty">{t.noAssignedTasks}</div>}
 
-          {users.map((u) => (
-            <button
-              key={u.id}
-              className={`group-option ${filterAssigneeId === u.id ? 'selected' : ''}`}
-              onClick={() => pick(filterAssigneeId === u.id ? null : u.id)}
-            >
-              <Avatar user={u} size="sm" title={false} />
-              <span>{userDisplayName(u)}</span>
-              {filterAssigneeId === u.id && <Check size={16} className="group-check" />}
-            </button>
-          ))}
+          {users.map((u) => {
+            const isOn = filterAssigneeIds.includes(u.id);
+            return (
+              <button
+                key={u.id}
+                role="option"
+                aria-selected={isOn}
+                className={`group-option ${isOn ? 'selected' : ''}`}
+                onClick={() => toggleFilterAssignee(u.id)}
+              >
+                <span className={`filter-check ${isOn ? 'on' : ''}`} aria-hidden>
+                  {isOn && <Check size={11} strokeWidth={3} />}
+                </span>
+                <Avatar user={u} size="sm" title={false} />
+                <span>{userDisplayName(u)}</span>
+              </button>
+            );
+          })}
 
-          {filterAssigneeId !== null && (
+          {active && (
             <>
               <div className="group-popover-divider" />
-              <button className="group-option danger" onClick={() => pick(null)}>
+              <button className="group-option danger" onClick={() => { setFilterAssigneeIds([]); setOpen(false); }}>
                 <Ban size={16} />
                 <span>{t.clearFilter}</span>
               </button>

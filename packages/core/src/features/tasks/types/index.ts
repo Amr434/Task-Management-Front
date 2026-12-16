@@ -137,6 +137,8 @@ export interface TaskItem {
   order: number;
   projectId: number;
   parentTaskId?: number;
+  // The sprint (of this task's project) it belongs to; null/absent = none.
+  sprintId?: number | null;
   // Only the creator may delete the task (the API enforces it).
   createdById?: number | null;
   status: TaskStatus;

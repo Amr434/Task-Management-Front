@@ -8,7 +8,8 @@ export const useFilteredTasks = (tasks: TaskItem[]) => {
   const filterPriority = useSpaceStore((s) => s.filterPriority);
   const filterStatus = useSpaceStore((s) => s.filterStatus);
   const filterTagId = useSpaceStore((s) => s.filterTagId);
-  const filterAssigneeId = useSpaceStore((s) => s.filterAssigneeId);
+  const filterAssigneeIds = useSpaceStore((s) => s.filterAssigneeIds);
+  const filterSprintId = useSpaceStore((s) => s.filterSprintId);
 
   return useMemo(() => {
     return tasks.filter((t) => {
@@ -18,12 +19,17 @@ export const useFilteredTasks = (tasks: TaskItem[]) => {
         return false;
       }
 
-      // 1b. Filter by assignee
-      if (filterAssigneeId !== null) {
-        const isAssigned = t.assignees?.some((u) => u.id === filterAssigneeId) ?? false;
+      // 1b. Filter by people: assigned to any of the selected users.
+      if (filterAssigneeIds.length > 0) {
+        const isAssigned = t.assignees?.some((u) => filterAssigneeIds.includes(u.id)) ?? false;
         if (!isAssigned) {
           return false;
         }
+      }
+
+      // 1c. Filter by sprint ('none' = tasks in no sprint).
+      if (filterSprintId === 'none' ? t.sprintId != null : filterSprintId !== null && t.sprintId !== filterSprintId) {
+        return false;
       }
 
       // 2. Filter by status (explicit filter)
@@ -56,5 +62,5 @@ export const useFilteredTasks = (tasks: TaskItem[]) => {
 
       return true;
     });
-  }, [tasks, filterQuery, showClosed, filterPriority, filterStatus, filterTagId, filterAssigneeId]);
+  }, [tasks, filterQuery, showClosed, filterPriority, filterStatus, filterTagId, filterAssigneeIds, filterSprintId]);
 };

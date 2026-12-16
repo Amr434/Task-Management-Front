@@ -16,9 +16,11 @@ import { useI18n } from '@/contexts/I18nContext';
 interface SpaceListViewProps {
   projects: Project[];
   tasksByProjectId: Record<number, TaskItem[]>;
+  // Hidden on a project page, whose header already has the people filter.
+  showAssigneeFilter?: boolean;
 }
 
-export const SpaceListView: React.FC<SpaceListViewProps> = ({ projects, tasksByProjectId }) => {
+export const SpaceListView: React.FC<SpaceListViewProps> = ({ projects, tasksByProjectId, showAssigneeFilter = true }) => {
   const { t } = useI18n();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [showFilterBar, setShowFilterBar] = useState(false);
@@ -64,7 +66,7 @@ export const SpaceListView: React.FC<SpaceListViewProps> = ({ projects, tasksByP
           >
             <CheckCircle2 size={14} /> {t.closed}
           </button>
-          <AssigneeFilterControl />
+          {showAssigneeFilter && <AssigneeFilterControl />}
           <CustomizeColumnsControl />
           <button className="btn-primary add-task-btn" onClick={() => setIsModalOpen(true)}>{t.addTask} <ChevronDownIcon /></button>
         </div>
